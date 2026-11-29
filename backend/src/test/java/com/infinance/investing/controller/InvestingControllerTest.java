@@ -1,6 +1,6 @@
 package com.infinance.investing.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.investing.dto.SipRequest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

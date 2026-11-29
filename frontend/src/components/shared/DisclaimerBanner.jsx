@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 export function DisclaimerBanner({ compact = false }) {
   if (compact) {

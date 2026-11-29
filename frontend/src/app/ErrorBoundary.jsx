@@ -1,5 +1,5 @@
 import { Component } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 /**
  * ErrorBoundary — Catches JavaScript errors anywhere in their child component tree,

@@ -1,10 +1,10 @@
 # InFinance — Personal Finance & Wealth Architecture for India
 
 [![Live Site](https://img.shields.io/badge/Live-infinance--home.netlify.app-brightgreen)](https://infinance-home.netlify.app/)
-[![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://openjdk.org/projects/jdk/21/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.1-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![Java](https://img.shields.io/badge/Java-25-orange.svg)](https://openjdk.org/projects/jdk/25/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-7-purple.svg)](https://vitejs.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-purple.svg)](https://vitejs.dev/)
 [![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2F%20Hexagonal-informational)](docs/ARCHITECTURE.md)
 
 > A modern, trustworthy personal finance planning platform engineered for India (INR · ₹). Built with clean architecture principles, high-precision deterministic engines, and a responsive modern web experience.
@@ -15,13 +15,13 @@
 
 ```mermaid
 graph LR
-    subgraph Frontend ["Frontend (React 19 + Vite 7)"]
+    subgraph Frontend ["Frontend (React 19 + Vite 8)"]
         UI["UI Slices<br/>(src/features/*)"] --> Hooks["Feature Hooks"]
         Hooks --> State["React Query v5<br/>& React Context"]
         State --> Client["HTTP Client<br/>(Timeout & Retries)"]
     end
 
-    subgraph Backend ["Backend (Spring Boot 4.1.1 + Java 21)"]
+    subgraph Backend ["Backend (Spring Boot 4.2.0 + Java 25)"]
         Gateway["REST Controllers<br/>(/api/v1/*)"] --> Services["Application Services"]
         Services --> Engines["Pure Engines<br/>(SipEngine, LoanEngine, etc.)"]
         Services --> Otp["OTP & 2FA Service<br/>(Twilio / Dev Provider)"]
@@ -40,7 +40,7 @@ For an in-depth breakdown of architectural layering, domain design, and data flo
 
 ```
 Investment-Calculator/
-├── backend/                       # Spring Boot 4.1.1 + Java 21 Application
+├── backend/                       # Spring Boot 4.2.0 + Java 25 Application
 │   ├── src/main/java/com/infinance/
 │   │   ├── investing/             # SIP and lumpsum calculation engines
 │   │   ├── loan/                  # EMI, prepayment, balance transfer, floating rate
@@ -70,7 +70,7 @@ Investment-Calculator/
 │       ├── application-prod.yml   # Production profile
 │       └── db/migration/          # Flyway schema migrations (V1..V9)
 │
-├── frontend/                      # Canonical Frontend (React 19 + Vite 7)
+├── frontend/                      # Canonical Frontend (React 19 + Vite 8)
 │   ├── src/
 │   │   ├── app/                   # AppShell, ErrorBoundary, global providers
 │   │   ├── features/              # Modular domain feature slices

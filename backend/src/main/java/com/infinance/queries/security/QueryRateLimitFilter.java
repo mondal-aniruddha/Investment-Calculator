@@ -1,7 +1,6 @@
 package com.infinance.queries.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.common.config.ApiConstants;
 import com.infinance.common.exception.ErrorResponse;
 import io.github.bucket4j.Bandwidth;
@@ -28,7 +27,11 @@ public class QueryRateLimitFilter extends OncePerRequestFilter {
     private static final Duration WINDOW_DURATION = Duration.ofHours(1);
 
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
-    private final ObjectMapper mapper = JsonMapper.builder().findAndAddModules().build();
+    private final ObjectMapper mapper;
+
+    public QueryRateLimitFilter(ObjectMapper mapper) {
+        this.mapper = mapper;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)

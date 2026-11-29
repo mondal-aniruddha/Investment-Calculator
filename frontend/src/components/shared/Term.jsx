@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { fetchGlossaryTerms, getCachedTerm } from '../../services/glossaryService'
 
 /**

@@ -1,7 +1,6 @@
 package com.infinance.common.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.auth.security.JwtAuthenticationFilter;
 import com.infinance.auth.security.OtpRateLimitFilter;
 import com.infinance.common.exception.ErrorResponse;
@@ -21,29 +20,35 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfiguration {
 
+    /**
+     * Uses the Boot-managed {@link ObjectMapper} (Jackson 3 / tools.jackson in Boot 4.2)
+     * rather than creating a new instance per handler.
+     */
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtAuthenticationFilter jwtFilter,
-            OtpRateLimitFilter otpRateLimitFilter
+            OtpRateLimitFilter otpRateLimitFilter,
+            ObjectMapper objectMapper
     ) throws Exception {
         http.cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
-                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(headers -> headers
                         .contentTypeOptions(options -> {})
                         .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'; frame-ancestors 'none'"))
                         .frameOptions(options -> options.deny())
                         .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31536000)))
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(authenticationEntryPoint())
-                        .accessDeniedHandler(accessDeniedHandler()))
+                        .authenticationEntryPoint(authenticationEntryPoint(objectMapper))
+                        .accessDeniedHandler(accessDeniedHandler(objectMapper)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 ApiConstants.AUTH + "/register",
@@ -51,20 +56,40 @@ public class SecurityConfiguration {
                                 ApiConstants.AUTH + "/otp/resend",
                                 ApiConstants.AUTH + "/login",
                                 ApiConstants.AUTH + "/2fa/verify",
+                                ApiConstants.INVESTING + "/**",
+                                ApiConstants.MUTUAL_FUNDS + "/**",
+                                ApiConstants.TAX + "/**",
+                                ApiConstants.RETIREMENT + "/**",
+                                ApiConstants.LOANS + "/**",
+                                ApiConstants.FIXED_INCOME + "/**",
+                                ApiConstants.GOALS + "/**",
+                                ApiConstants.HEALTH_SCORE + "/**",
+                                ApiConstants.NET_WORTH + "/**",
+                                ApiConstants.SIMULATIONS + "/**",
+                                ApiConstants.ANALYSIS + "/**",
+                                ApiConstants.REPORTS + "/**",
+                                ApiConstants.INSIGHTS + "/**",
                                 ApiConstants.MARKET + "/**",
                                 ApiConstants.LEARN + "/**",
                                 ApiConstants.GLOSSARY + "/**",
                                 ApiConstants.QUERIES + "/**",
                                 ApiConstants.CONFIG + "/owner-contact",
+                                ApiConstants.CONFIG + "/team",
+                                ApiConstants.CONFIG + "/assumptions",
+                                ApiConstants.CONFIG + "/refresh-status",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
-                                "/actuator/health"
+                                "/actuator/health",
+                                "/actuator/health/liveness",
+                                "/actuator/health/readiness"
                         ).permitAll()
                         .requestMatchers(ApiConstants.ADMIN + "/**").hasRole("ADMIN")
                         .requestMatchers(ApiConstants.CONFIG + "/refresh").hasRole("ADMIN")
+                        // /actuator/metrics and /actuator/info require ADMIN — deny-by-default covers the rest
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers(ApiConstants.AUTH + "/**", ApiConstants.SCENARIOS + "/**").hasRole("USER")
-                        .anyRequest().permitAll())
+                        .anyRequest().denyAll())
                 .httpBasic(basic -> {})
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(otpRateLimitFilter, JwtAuthenticationFilter.class);
@@ -72,8 +97,7 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public AuthenticationEntryPoint authenticationEntryPoint() {
-        ObjectMapper mapper = JsonMapper.builder().findAndAddModules().build();
+    public AuthenticationEntryPoint authenticationEntryPoint(ObjectMapper objectMapper) {
         return (request, response, authException) -> {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -88,13 +112,12 @@ public class SecurityConfiguration {
                     List.of(),
                     correlationId
             );
-            mapper.writeValue(response.getOutputStream(), error);
+            objectMapper.writeValue(response.getOutputStream(), error);
         };
     }
 
     @Bean
-    public org.springframework.security.web.access.AccessDeniedHandler accessDeniedHandler() {
-        ObjectMapper mapper = JsonMapper.builder().findAndAddModules().build();
+    public AccessDeniedHandler accessDeniedHandler(ObjectMapper objectMapper) {
         return (request, response, accessDeniedException) -> {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -109,7 +132,7 @@ public class SecurityConfiguration {
                     List.of(),
                     correlationId
             );
-            mapper.writeValue(response.getOutputStream(), error);
+            objectMapper.writeValue(response.getOutputStream(), error);
         };
     }
 

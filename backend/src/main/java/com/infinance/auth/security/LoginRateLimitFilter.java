@@ -1,7 +1,6 @@
 package com.infinance.auth.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.common.exception.ErrorResponse;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
@@ -22,8 +21,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class LoginRateLimitFilter extends OncePerRequestFilter {
     private static final int MAX_ATTEMPTS = 5;
     private static final Duration WINDOW_DURATION = Duration.ofMinutes(15);
+    private final ObjectMapper objectMapper;
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
-    private final ObjectMapper mapper = JsonMapper.builder().findAndAddModules().build();
+
+    public LoginRateLimitFilter(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -41,7 +44,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                 ErrorResponse error = ErrorResponse.of(429, "TOO_MANY_REQUESTS",
                         "Too many login attempts. Please try again in 15 minutes.");
-                mapper.writeValue(response.getOutputStream(), error);
+                objectMapper.writeValue(response.getOutputStream(), error);
                 return;
             }
         }

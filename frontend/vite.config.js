@@ -2,17 +2,17 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
 /**
- * vite.config.js — Phase 6: environment-aware configuration.
+ * vite.config.js — Vite 8 / Rolldown configuration.
  *
- * Backend proxy target is read from VITE_BACKEND_URL environment variable
- * (or process.env.VITE_BACKEND_URL for scripts that set it pre-build).
+ * Key changes from Vite 7:
+ * - `rollupOptions.output.manualChunks` object form is removed in Vite 8.
+ *   Code splitting is now configured via `build.rolldownOptions`.
+ * - Browser targets are set explicitly for modern baseline.
+ *
+ * Backend proxy target is read from VITE_BACKEND_URL environment variable.
  * Falls back to http://localhost:8080 for local development.
- *
- * To use a remote backend in dev:
- *   VITE_BACKEND_URL=https://api.example.com npm run dev
  */
 export default defineConfig(({ mode }) => {
-  // Load .env files for the current mode so we can use vars in config itself
   const env = loadEnv(mode, process.cwd(), '')
   const backendUrl = env.VITE_BACKEND_URL || 'http://localhost:8080'
 
@@ -28,13 +28,16 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: 'dist',
       sourcemap: false,
-      rollupOptions: {
+      target: ['es2022', 'chrome105', 'firefox105', 'safari16'],
+      rolldownOptions: {
         output: {
-          // Split vendor chunks for better caching
-          manualChunks: {
-            vendor: ['react', 'react-dom', 'react-router-dom'],
-            i18n: ['i18next', 'react-i18next'],
-            query: ['@tanstack/react-query'],
+          // Split well-known large packages into separate cacheable chunks
+          codeSplitting: {
+            groups: [
+              { name: 'vendor', test: /node_modules[\\/](react|react-dom|react-router)/ },
+              { name: 'i18n', test: /node_modules[\\/](i18next|react-i18next)/ },
+              { name: 'query', test: /node_modules[\\/]@tanstack[\\/]react-query/ },
+            ],
           },
         },
       },

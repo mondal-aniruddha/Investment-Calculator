@@ -1,7 +1,6 @@
 package com.infinance.common.web;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.common.exception.ErrorResponse;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
@@ -27,10 +26,11 @@ public class RequestProtectionFilter extends OncePerRequestFilter {
     private static final long MAX_REQUEST_BYTES = 1_048_576L;
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
     private final MeterRegistry meterRegistry;
-    private final ObjectMapper objectMapper = JsonMapper.builder().findAndAddModules().build();
+    private final ObjectMapper objectMapper;
 
-    public RequestProtectionFilter(MeterRegistry meterRegistry) {
+    public RequestProtectionFilter(MeterRegistry meterRegistry, ObjectMapper objectMapper) {
         this.meterRegistry = meterRegistry;
+        this.objectMapper = objectMapper;
     }
 
     @Override

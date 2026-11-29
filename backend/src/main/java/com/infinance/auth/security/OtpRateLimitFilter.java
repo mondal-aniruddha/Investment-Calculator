@@ -1,7 +1,6 @@
 package com.infinance.auth.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.auth.config.OtpProperties;
 import com.infinance.common.exception.ErrorResponse;
 import io.github.bucket4j.Bandwidth;
@@ -31,11 +30,12 @@ public class OtpRateLimitFilter extends OncePerRequestFilter {
     );
 
     private final OtpProperties otpProperties;
+    private final ObjectMapper objectMapper;
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
-    private final ObjectMapper mapper = JsonMapper.builder().findAndAddModules().build();
 
-    public OtpRateLimitFilter(OtpProperties otpProperties) {
+    public OtpRateLimitFilter(OtpProperties otpProperties, ObjectMapper objectMapper) {
         this.otpProperties = otpProperties;
+        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -57,7 +57,7 @@ public class OtpRateLimitFilter extends OncePerRequestFilter {
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                 ErrorResponse error = ErrorResponse.of(429, "RATE_LIMIT_EXCEEDED",
                         "Too many verification requests from this IP. Please try again later.");
-                mapper.writeValue(response.getOutputStream(), error);
+                objectMapper.writeValue(response.getOutputStream(), error);
                 return;
             }
         }
@@ -76,4 +76,3 @@ public class OtpRateLimitFilter extends OncePerRequestFilter {
         buckets.clear();
     }
 }
-

@@ -4,7 +4,7 @@
  * token-based design system, full i18n support (EN, HI, BN),
  * WCAG AA contrast, and zero layout shift.
  */
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Helmet } from 'react-helmet-async'
 import { useReveal } from '../../../shared/hooks/useReveal'

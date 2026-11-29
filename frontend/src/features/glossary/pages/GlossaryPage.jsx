@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router'
 import { SEO } from '../../../components/shared/SEO'
 import { useScrollReveal } from '../../../shared/hooks/useScrollReveal'
 import { DataState } from '../../../components/shared/DataState'

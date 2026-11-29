@@ -3,7 +3,7 @@
  * Logic identical to original. Keeps all 5 questions + recommendations.
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { MoneyField, NumberField, SelectField } from '../components/ui/index'
 import { formatINR } from '../utils/format'

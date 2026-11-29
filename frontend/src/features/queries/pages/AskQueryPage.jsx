@@ -4,7 +4,7 @@
  * Displays site team identity (Aniruddha Mondal + Kuhika Das) and direct contact details.
  */
 import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Helmet } from 'react-helmet-async'
 import {

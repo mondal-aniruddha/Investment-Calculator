@@ -9,7 +9,7 @@
  * navigation. Auth and Toast contexts sit inside the router so they can use
  * navigation hooks if needed in the future.
  */
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter } from 'react-router'
 import { HelmetProvider } from 'react-helmet-async'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from '../shared/lib/queryClient'

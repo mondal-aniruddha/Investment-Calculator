@@ -1,6 +1,6 @@
 package com.infinance.queries.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.queries.dto.CreateQueryRequest;
 import com.infinance.queries.dto.UpdateQueryStatusRequest;
 import com.infinance.queries.entity.PreferredContactMethod;

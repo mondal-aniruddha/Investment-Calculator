@@ -1,7 +1,7 @@
 package com.infinance.configengine.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.configengine.dto.AssumptionUpsertRequest;
 import com.infinance.configengine.dto.TaxSlabUpsertRequest;
 import com.infinance.configengine.entity.AssumptionAuditEntity;
@@ -23,15 +23,17 @@ public class AdminAssumptionService {
     private final FinancialAssumptionRepository assumptions;
     private final TaxSlabRepository slabs;
     private final AssumptionAuditRepository audit;
-    private final JsonMapper mapper = JsonMapper.builder().findAndAddModules().build();
+    private final ObjectMapper mapper;
     private final CacheManager cacheManager;
 
     public AdminAssumptionService(FinancialAssumptionRepository assumptions, TaxSlabRepository slabs,
-                                  AssumptionAuditRepository audit, CacheManager cacheManager) {
+                                  AssumptionAuditRepository audit, CacheManager cacheManager,
+                                  ObjectMapper mapper) {
         this.assumptions = assumptions;
         this.slabs = slabs;
         this.audit = audit;
         this.cacheManager = cacheManager;
+        this.mapper = mapper;
     }
 
     @Transactional
@@ -85,7 +87,7 @@ public class AdminAssumptionService {
     private void record(String type, String id, String action, String actor, Object payload) {
         try {
             audit.save(new AssumptionAuditEntity(type, id, action, actor, mapper.writeValueAsString(payload)));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             audit.save(new AssumptionAuditEntity(type, id, action, actor, String.valueOf(payload)));
         }
     }

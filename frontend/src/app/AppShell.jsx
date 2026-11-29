@@ -4,7 +4,7 @@
  * API status indicator, and page-level fade transition on route change.
  */
 import { useState, useEffect, useRef } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
 import { useTheme } from '../hooks/useTheme'
