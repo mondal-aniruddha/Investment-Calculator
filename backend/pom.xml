@@ -23,7 +23,7 @@
         <openpdf.version>3.0.6</openpdf.version>
         <poi.version>6.0.0</poi.version>
         <jjwt.version>0.13.0</jjwt.version>
-        <jqwik.version>1.9.2</jqwik.version>
+        <jqwik.version>1.9.3</jqwik.version>
         <jacoco.version>0.8.16</jacoco.version>
         <archunit.version>1.5.1</archunit.version>
     </properties>
