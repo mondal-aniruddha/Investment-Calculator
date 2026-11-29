@@ -45,8 +45,8 @@ public class TeamProperties {
             "retirement planning simple, transparent and easy to understand for Indian investors. " +
             "He is also pursuing a PGDM in Data Science & Business Analytics."
         );
-        m.setWhatsapp("+91 8013292565");
-        m.setEmail("aniruddha0266@gmail.com");
+        m.setWhatsapp("");
+        m.setEmail("founder@example.com");
         m.setInitials("AM");
         return m;
     }
@@ -65,8 +65,8 @@ public class TeamProperties {
             "and operational excellence, Kuhika is passionate about using digital technologies and innovative " +
             "engineering practices to optimize industrial systems and contribute to sustainable energy solutions."
         );
-        m.setWhatsapp("+91 7667889389");
-        m.setEmail("kuhika.das@gmail.com");
+        m.setWhatsapp("");
+        m.setEmail("cofounder@example.com");
         m.setInitials("KD");
         return m;
     }

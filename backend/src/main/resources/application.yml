@@ -44,29 +44,32 @@ management:
 infinance:
   jwt:
     secret: ${INFINANCE_JWT_SECRET:}
-    expiration: ${INFINANCE_JWT_EXPIRATION:86400}
+    expiration: ${INFINANCE_JWT_EXPIRATION:900}
+    refresh-expiration-seconds: ${INFINANCE_JWT_REFRESH_EXPIRATION:604800}
+    cookie-secure: ${INFINANCE_JWT_COOKIE_SECURE:false}
+    cookie-same-site: ${INFINANCE_JWT_COOKIE_SAME_SITE:Lax}
   owner:
     name: "${INFINANCE_OWNER_NAME:Aniruddha Mondal}"
-    whatsapp: "${INFINANCE_OWNER_WHATSAPP:+91 8013292565}"
-    email: "${INFINANCE_OWNER_EMAIL:aniruddha0266@gmail.com}"
+    whatsapp: "${INFINANCE_OWNER_WHATSAPP:}"
+    email: "${INFINANCE_OWNER_EMAIL:contact@example.com}"
   team:
     - id: "${INFINANCE_TEAM_0_ID:aniruddha}"
       name: "${INFINANCE_TEAM_0_NAME:Aniruddha Mondal}"
       role: "${INFINANCE_TEAM_0_ROLE:Founder & Lead Developer}"
       short-bio: "${INFINANCE_TEAM_0_SHORT_BIO:Aniruddha is a Kolkata-based Java full-stack engineer with around five years of experience building Spring Boot microservices and React interfaces for financial-services platforms. He built InFinance to make SIP, tax, loan and retirement planning simple, transparent and easy to understand for Indian investors. He is also pursuing a PGDM in Data Science & Business Analytics.}"
-      whatsapp: "${INFINANCE_TEAM_0_WHATSAPP:+91 8013292565}"
-      email: "${INFINANCE_TEAM_0_EMAIL:aniruddha0266@gmail.com}"
+      whatsapp: "${INFINANCE_TEAM_0_WHATSAPP:}"
+      email: "${INFINANCE_TEAM_0_EMAIL:founder@example.com}"
       initials: "${INFINANCE_TEAM_0_INITIALS:AM}"
     - id: "${INFINANCE_TEAM_1_ID:kuhika}"
       name: "${INFINANCE_TEAM_1_NAME:Kuhika Das}"
       role: "${INFINANCE_TEAM_1_ROLE:Co-founder & Process Engineer}"
       short-bio: "${INFINANCE_TEAM_1_SHORT_BIO:Kuhika is a Process Engineer with 4+ years of experience in the Oil & Gas industry, remotely monitoring and supporting plant assets. Specializing in digital twin creation, P&ID digitization, smart plant creation and chemical process modelling, Kuhika works closely with engineering and digital platform teams to provide functional support for Digital Twin initiatives and Industry 4.0 solutions. With a proven record of improving operational efficiency and operational excellence, Kuhika is passionate about using digital technologies and innovative engineering practices to optimize industrial systems and contribute to sustainable energy solutions.}"
-      whatsapp: "${INFINANCE_TEAM_1_WHATSAPP:+91 7667889389}"
-      email: "${INFINANCE_TEAM_1_EMAIL:kuhika.das@gmail.com}"
+      whatsapp: "${INFINANCE_TEAM_1_WHATSAPP:}"
+      email: "${INFINANCE_TEAM_1_EMAIL:cofounder@example.com}"
       initials: "${INFINANCE_TEAM_1_INITIALS:KD}"
   queries:
     notify-enabled: ${INFINANCE_QUERIES_NOTIFY_ENABLED:false}
-    recipient-email: ${INFINANCE_QUERIES_RECIPIENT_EMAIL:aniruddha0266@gmail.com}
+    recipient-email: ${INFINANCE_QUERIES_RECIPIENT_EMAIL:contact@example.com}
   otp:
     enabled: ${INFINANCE_OTP_ENABLED:true}
     provider: ${INFINANCE_OTP_PROVIDER:dev}

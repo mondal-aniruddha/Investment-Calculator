@@ -9,6 +9,9 @@ export const ENDPOINTS = {
     REGISTER_VERIFY: '/api/v1/auth/register/verify',
     OTP_RESEND: '/api/v1/auth/otp/resend',
     LOGIN: '/api/v1/auth/login',
+    REFRESH: '/api/v1/auth/refresh',
+    LOGOUT: '/api/v1/auth/logout',
+    CSRF: '/api/v1/auth/csrf',
     TWO_FACTOR_VERIFY: '/api/v1/auth/2fa/verify',
     TWO_FACTOR_STATUS: '/api/v1/auth/2fa/status',
     TWO_FACTOR_ENABLE: '/api/v1/auth/2fa/enable',
@@ -94,5 +97,11 @@ export const ENDPOINTS = {
   QUERIES: {
     SUBMIT: '/api/v1/queries',
     ADMIN_LIST: '/api/v1/admin/queries',
+  },
+  BEGINNER: {
+    BUDGET: '/api/v1/beginner/budget',
+    CREDIT_CARD_PAYOFF: '/api/v1/beginner/credit-card-payoff',
+    EMERGENCY_FUND: '/api/v1/beginner/emergency-fund',
+    HOME_LOAN_TAX: '/api/v1/beginner/home-loan-tax',
   },
 }

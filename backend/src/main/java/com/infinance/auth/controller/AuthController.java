@@ -1,13 +1,20 @@
 package com.infinance.auth.controller;
 
+import com.infinance.auth.config.JwtProperties;
 import com.infinance.auth.dto.*;
 import com.infinance.auth.service.AuthService;
+import com.infinance.auth.service.RefreshTokenService;
 import com.infinance.common.config.ApiConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,10 +22,20 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Authentication")
 public class AuthController {
 
-    private final AuthService service;
+    public static final String REFRESH_COOKIE_NAME = "infinance_refresh";
 
-    public AuthController(AuthService service) {
+    private final AuthService service;
+    private final RefreshTokenService refreshTokenService;
+    private final JwtProperties jwtProperties;
+
+    public AuthController(
+            AuthService service,
+            RefreshTokenService refreshTokenService,
+            JwtProperties jwtProperties
+    ) {
         this.service = service;
+        this.refreshTokenService = refreshTokenService;
+        this.jwtProperties = jwtProperties;
     }
 
     @PostMapping("/register")
@@ -29,8 +46,10 @@ public class AuthController {
 
     @PostMapping("/register/verify")
     @Operation(summary = "Verify registration OTP and activate account")
-    public AuthResponse verifyRegistration(@Valid @RequestBody OtpVerifyRequest r) {
-        return service.verifyRegistration(r);
+    public AuthResponse verifyRegistration(@Valid @RequestBody OtpVerifyRequest r, HttpServletResponse httpResponse) {
+        AuthResponse res = service.verifyRegistration(r);
+        attachRefreshCookieIfAuthenticated(res, httpResponse);
+        return res;
     }
 
     @PostMapping("/otp/resend")
@@ -41,14 +60,54 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Authenticate credentials and issue JWT (or initiate 2FA OTP)")
-    public AuthResponse login(@Valid @RequestBody LoginRequest r) {
-        return service.login(r);
+    public AuthResponse login(@Valid @RequestBody LoginRequest r, HttpServletResponse httpResponse) {
+        AuthResponse res = service.login(r);
+        attachRefreshCookieIfAuthenticated(res, httpResponse);
+        return res;
     }
 
     @PostMapping("/2fa/verify")
     @Operation(summary = "Verify two-factor OTP or backup code to complete login")
-    public AuthResponse verifyTwoFactor(@Valid @RequestBody TwoFactorVerifyRequest r) {
-        return service.verifyTwoFactor(r);
+    public AuthResponse verifyTwoFactor(@Valid @RequestBody TwoFactorVerifyRequest r, HttpServletResponse httpResponse) {
+        AuthResponse res = service.verifyTwoFactor(r);
+        attachRefreshCookieIfAuthenticated(res, httpResponse);
+        return res;
+    }
+
+    @GetMapping("/csrf")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Ensure XSRF-TOKEN cookie is issued for cookie-authenticated endpoints")
+    public void csrf(CsrfToken token) {
+        // Calling getToken() materializes the deferred CsrfToken into the XSRF-TOKEN cookie
+        token.getToken();
+    }
+
+    @PostMapping("/refresh")
+    @Operation(summary = "Rotate HttpOnly refresh cookie and issue a fresh short-lived access token")
+    public ResponseEntity<AuthResponse> refresh(
+            @CookieValue(name = REFRESH_COOKIE_NAME, required = false) String rawRefreshToken,
+            HttpServletResponse httpResponse
+    ) {
+        return refreshTokenService.rotate(rawRefreshToken)
+                .map(rotated -> {
+                    setRefreshCookie(httpResponse, rotated.rawToken(), jwtProperties.getRefreshExpirationSeconds());
+                    return ResponseEntity.ok(service.issueAccessForUser(rotated.userId()));
+                })
+                .orElseGet(() -> {
+                    clearRefreshCookie(httpResponse);
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+                });
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Revoke refresh token family and clear HttpOnly refresh cookie")
+    public void logout(
+            @CookieValue(name = REFRESH_COOKIE_NAME, required = false) String rawRefreshToken,
+            HttpServletResponse httpResponse
+    ) {
+        refreshTokenService.revokeByRawToken(rawRefreshToken);
+        clearRefreshCookie(httpResponse);
     }
 
     @GetMapping("/profile")
@@ -125,5 +184,27 @@ public class AuthController {
     @Operation(summary = "Verify OTP and finalize phone number change")
     public ProfileResponse verifyChangePhone(Authentication a, @Valid @RequestBody PhoneChangeVerifyRequest r) {
         return service.verifyChangePhone(a.getName(), r);
+    }
+
+    private void attachRefreshCookieIfAuthenticated(AuthResponse res, HttpServletResponse httpResponse) {
+        if (res != null && res.token() != null && res.profile() != null) {
+            RefreshTokenService.IssuedRefreshToken issued = refreshTokenService.issue(res.profile().id());
+            setRefreshCookie(httpResponse, issued.rawToken(), jwtProperties.getRefreshExpirationSeconds());
+        }
+    }
+
+    private void setRefreshCookie(HttpServletResponse httpResponse, String value, long maxAgeSeconds) {
+        ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE_NAME, value)
+                .httpOnly(true)
+                .secure(jwtProperties.isCookieSecure())
+                .sameSite(jwtProperties.getCookieSameSite())
+                .path(ApiConstants.AUTH)
+                .maxAge(maxAgeSeconds)
+                .build();
+        httpResponse.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
+    private void clearRefreshCookie(HttpServletResponse httpResponse) {
+        setRefreshCookie(httpResponse, "", 0);
     }
 }

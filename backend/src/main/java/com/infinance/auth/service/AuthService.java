@@ -340,6 +340,11 @@ public class AuthService {
         return toProfile(find(id));
     }
 
+    /** Issue a fresh short-lived access token + profile for a validated refresh token user. */
+    public AuthResponse issueAccessForUser(String userId) {
+        return response(find(userId));
+    }
+
     @Transactional
     public ProfileResponse update(String id, ProfileUpdateRequest request) {
         UserEntity u = find(id);

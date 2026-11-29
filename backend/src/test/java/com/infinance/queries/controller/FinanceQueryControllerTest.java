@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.charset.StandardCharsets;
@@ -25,6 +26,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@TestPropertySource(properties = {
+        "infinance.owner.whatsapp=+91 9000000001",
+        "infinance.owner.email=founder@example.com"
+})
 class FinanceQueryControllerTest {
 
     @Autowired
@@ -157,8 +162,8 @@ class FinanceQueryControllerTest {
         mockMvc.perform(get("/api/v1/config/owner-contact"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name", is("Aniruddha Mondal")))
-                .andExpect(jsonPath("$.whatsapp", is("+91 8013292565")))
-                .andExpect(jsonPath("$.email", is("aniruddha0266@gmail.com")));
+                .andExpect(jsonPath("$.whatsapp", is("+91 9000000001")))
+                .andExpect(jsonPath("$.email", is("founder@example.com")));
     }
 
     @Test

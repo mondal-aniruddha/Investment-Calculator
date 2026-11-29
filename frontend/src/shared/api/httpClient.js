@@ -17,6 +17,69 @@ export { ApiError }
 const DEFAULT_TIMEOUT_MS = 15000
 const MAX_GET_RETRIES = 2
 
+let memoryAccessToken = null
+let refreshPromise = null
+
+export function setAccessToken(token) {
+  memoryAccessToken = token || null
+}
+
+export function getAccessToken() {
+  return memoryAccessToken
+}
+
+function getXsrfToken() {
+  if (typeof document === 'undefined' || !document.cookie) return null
+  const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+export async function ensureCsrfToken() {
+  const existing = getXsrfToken()
+  if (existing) return existing
+  try {
+    await fetch(getApiUrl('/api/v1/auth/csrf'), {
+      method: 'GET',
+      credentials: 'include',
+    })
+  } catch {
+    // Ignore when backend is unreachable
+  }
+  return getXsrfToken()
+}
+
+export async function refreshAccessToken() {
+  if (refreshPromise) return refreshPromise
+  refreshPromise = (async () => {
+    try {
+      const xsrf = await ensureCsrfToken()
+      const res = await fetch(getApiUrl('/api/v1/auth/refresh'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}),
+        },
+      })
+      if (!res.ok) {
+        memoryAccessToken = null
+        return null
+      }
+      const data = await res.json()
+      if (data?.token) {
+        memoryAccessToken = data.token
+        return data
+      }
+      return null
+    } catch {
+      return null
+    } finally {
+      refreshPromise = null
+    }
+  })()
+  return refreshPromise
+}
+
 export function getApiUrl(path) {
   if (!path) return ''
   if (path.startsWith('http://') || path.startsWith('https://')) return path
@@ -36,23 +99,12 @@ function wait(ms) {
  * @returns {Promise<any>}
  */
 export async function request(path, options = {}) {
-  // Read token from sessionStorage, migrating from localStorage if needed
-  let token = null
-  if (typeof sessionStorage !== 'undefined') {
-    token = sessionStorage.getItem('infinance-token')
-    if (!token && typeof localStorage !== 'undefined') {
-      const legacyToken = localStorage.getItem('infinance-token')
-      if (legacyToken) {
-        sessionStorage.setItem('infinance-token', legacyToken)
-        localStorage.removeItem('infinance-token')
-        token = legacyToken
-      }
-    }
-  }
+  const token = memoryAccessToken
 
   const {
     timeoutMs = DEFAULT_TIMEOUT_MS,
     skipRetry = false,
+    _isRefreshRetry = false,
     signal: userSignal,
     headers: customHeaders = {},
     ...fetchOptions
@@ -63,9 +115,13 @@ export async function request(path, options = {}) {
   const maxAttempts = isIdempotentGet && !skipRetry ? 1 + MAX_GET_RETRIES : 1
 
   const url = getApiUrl(path)
+  const isAuthPath = path.startsWith('/api/v1/auth/')
+  const xsrf =
+    path === '/api/v1/auth/refresh' || path === '/api/v1/auth/logout' ? getXsrfToken() : null
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}),
     ...customHeaders,
   }
 
@@ -95,6 +151,7 @@ export async function request(path, options = {}) {
         ...fetchOptions,
         method,
         headers,
+        ...(isAuthPath ? { credentials: 'include' } : {}),
         signal: controller.signal,
       })
 
@@ -119,16 +176,23 @@ export async function request(path, options = {}) {
         })
       }
 
-      // Global 401 handling — clear session and notify subscribers
+      // Global 401 handling — attempt one silent refresh, then clear session and notify subscribers
       if (response.status === 401) {
-        if (typeof sessionStorage !== 'undefined') {
-          sessionStorage.removeItem('infinance-token')
-          sessionStorage.removeItem('infinance-user')
+        const canTryRefresh =
+          !_isRefreshRetry &&
+          token &&
+          path !== '/api/v1/auth/refresh' &&
+          path !== '/api/v1/auth/login' &&
+          path !== '/api/v1/auth/logout'
+
+        if (canTryRefresh) {
+          const refreshed = await refreshAccessToken()
+          if (refreshed?.token) {
+            return request(path, { ...options, _isRefreshRetry: true })
+          }
         }
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('infinance-token')
-          localStorage.removeItem('infinance-user')
-        }
+
+        memoryAccessToken = null
         if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
           window.dispatchEvent(new CustomEvent('infinance-session-expired'))
         }

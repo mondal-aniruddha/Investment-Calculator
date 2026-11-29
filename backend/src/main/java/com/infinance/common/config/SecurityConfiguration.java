@@ -22,6 +22,8 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 @Configuration
 @EnableMethodSecurity
@@ -38,8 +40,20 @@ public class SecurityConfiguration {
             JwtAuthenticationFilter jwtFilter,
             OtpRateLimitFilter otpRateLimitFilter,
             ObjectMapper objectMapper) throws Exception {
+        CookieCsrfTokenRepository csrfRepo = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfRepo.setCookiePath("/");
+        CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
+        csrfHandler.setCsrfRequestAttributeName(null);
+
         http.cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(csrfRepo)
+                        .csrfTokenRequestHandler(csrfHandler)
+                        .ignoringRequestMatchers(request -> {
+                            String uri = request.getRequestURI();
+                            return !(uri.equals(ApiConstants.AUTH + "/refresh")
+                                    || uri.equals(ApiConstants.AUTH + "/logout"));
+                        }))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(headers -> headers
                         .contentTypeOptions(options -> {
@@ -58,6 +72,9 @@ public class SecurityConfiguration {
                                 ApiConstants.AUTH + "/otp/resend",
                                 ApiConstants.AUTH + "/login",
                                 ApiConstants.AUTH + "/2fa/verify",
+                                ApiConstants.AUTH + "/refresh",
+                                ApiConstants.AUTH + "/logout",
+                                ApiConstants.AUTH + "/csrf",
                                 ApiConstants.INVESTING + "/**",
                                 ApiConstants.MUTUAL_FUNDS + "/**",
                                 ApiConstants.TAX + "/**",
@@ -75,6 +92,7 @@ public class SecurityConfiguration {
                                 ApiConstants.LEARN + "/**",
                                 ApiConstants.GLOSSARY + "/**",
                                 ApiConstants.QUERIES + "/**",
+                                ApiConstants.BEGINNER + "/**",
                                 ApiConstants.CONFIG + "/owner-contact",
                                 ApiConstants.CONFIG + "/team",
                                 ApiConstants.CONFIG + "/assumptions",

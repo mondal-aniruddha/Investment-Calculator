@@ -12,8 +12,8 @@
 
 export const DEFAULT_OWNER_CONFIG = {
   name: import.meta.env.VITE_OWNER_NAME || 'Aniruddha Mondal',
-  whatsapp: import.meta.env.VITE_OWNER_WHATSAPP || '+91 8013292565',
-  email: import.meta.env.VITE_OWNER_EMAIL || 'aniruddha0266@gmail.com',
+  whatsapp: import.meta.env.VITE_OWNER_WHATSAPP || '',
+  email: import.meta.env.VITE_OWNER_EMAIL || 'contact@example.com',
   directContactLine: 'Prefer a quick chat? Message me on WhatsApp or email me directly.',
 }
 
@@ -61,8 +61,8 @@ export const DEFAULT_TEAM = [
         'financial-services platforms. He built InFinance to make SIP, tax, loan and ' +
         'retirement planning simple, transparent and easy to understand for Indian investors. ' +
         'He is also pursuing a PGDM in Data Science & Business Analytics.',
-    whatsapp: import.meta.env.VITE_TEAM_0_WHATSAPP || '+91 8013292565',
-    email: import.meta.env.VITE_TEAM_0_EMAIL || 'aniruddha0266@gmail.com',
+    whatsapp: import.meta.env.VITE_TEAM_0_WHATSAPP || '',
+    email: import.meta.env.VITE_TEAM_0_EMAIL || 'founder@example.com',
     initials: import.meta.env.VITE_TEAM_0_INITIALS || 'AM',
   },
   {
@@ -70,8 +70,8 @@ export const DEFAULT_TEAM = [
     name: import.meta.env.VITE_TEAM_1_NAME || 'Kuhika Das',
     role: import.meta.env.VITE_TEAM_1_ROLE || KUHIKA_DEFAULT_ROLE,
     shortBio: sanitizeBio(import.meta.env.VITE_TEAM_1_SHORT_BIO, KUHIKA_DEFAULT_BIO),
-    whatsapp: import.meta.env.VITE_TEAM_1_WHATSAPP || '+91 7667889389',
-    email: import.meta.env.VITE_TEAM_1_EMAIL || 'kuhika.das@gmail.com',
+    whatsapp: import.meta.env.VITE_TEAM_1_WHATSAPP || '',
+    email: import.meta.env.VITE_TEAM_1_EMAIL || 'cofounder@example.com',
     initials: import.meta.env.VITE_TEAM_1_INITIALS || 'KD',
   },
 ]
