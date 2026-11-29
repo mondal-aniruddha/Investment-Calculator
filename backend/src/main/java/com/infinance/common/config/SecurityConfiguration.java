@@ -28,7 +28,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfiguration {
 
     /**
-     * Uses the Boot-managed {@link ObjectMapper} (Jackson 3 / tools.jackson in Boot 4.2)
+     * Uses the Boot-managed {@link ObjectMapper} (Jackson 3 / tools.jackson in Boot
+     * 4.2)
      * rather than creating a new instance per handler.
      */
     @Bean
@@ -36,14 +37,15 @@ public class SecurityConfiguration {
             HttpSecurity http,
             JwtAuthenticationFilter jwtFilter,
             OtpRateLimitFilter otpRateLimitFilter,
-            ObjectMapper objectMapper
-    ) throws Exception {
+            ObjectMapper objectMapper) throws Exception {
         http.cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(headers -> headers
-                        .contentTypeOptions(options -> {})
-                        .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'; frame-ancestors 'none'"))
+                        .contentTypeOptions(options -> {
+                        })
+                        .contentSecurityPolicy(
+                                csp -> csp.policyDirectives("default-src 'self'; frame-ancestors 'none'"))
                         .frameOptions(options -> options.deny())
                         .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31536000)))
                 .exceptionHandling(ex -> ex
@@ -82,15 +84,17 @@ public class SecurityConfiguration {
                                 "/swagger-ui.html",
                                 "/actuator/health",
                                 "/actuator/health/liveness",
-                                "/actuator/health/readiness"
-                        ).permitAll()
+                                "/actuator/health/readiness")
+                        .permitAll()
                         .requestMatchers(ApiConstants.ADMIN + "/**").hasRole("ADMIN")
                         .requestMatchers(ApiConstants.CONFIG + "/refresh").hasRole("ADMIN")
-                        // /actuator/metrics and /actuator/info require ADMIN — deny-by-default covers the rest
+                        // /actuator/metrics and /actuator/info require ADMIN — deny-by-default covers
+                        // the rest
                         .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers(ApiConstants.AUTH + "/**", ApiConstants.SCENARIOS + "/**").hasRole("USER")
                         .anyRequest().denyAll())
-                .httpBasic(basic -> {})
+                .httpBasic(basic -> {
+                })
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(otpRateLimitFilter, JwtAuthenticationFilter.class);
         return http.build();
@@ -110,8 +114,7 @@ public class SecurityConfiguration {
                     "UNAUTHORIZED",
                     "Full authentication is required to access this resource",
                     List.of(),
-                    correlationId
-            );
+                    correlationId);
             objectMapper.writeValue(response.getOutputStream(), error);
         };
     }
@@ -130,8 +133,7 @@ public class SecurityConfiguration {
                     "FORBIDDEN",
                     "Access is denied to this resource",
                     List.of(),
-                    correlationId
-            );
+                    correlationId);
             objectMapper.writeValue(response.getOutputStream(), error);
         };
     }

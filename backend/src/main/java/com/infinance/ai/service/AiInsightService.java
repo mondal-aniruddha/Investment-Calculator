@@ -16,8 +16,11 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Map;
-import java.util.Objects;
 
 @Service
 public class AiInsightService {
@@ -51,8 +54,7 @@ public class AiInsightService {
             return new AiInsightResponse(true, null, disclaimer, "NOT_CONFIGURED");
         }
         String serialized = write(request.calculationResult());
-        // Use Objects.hash for a collision-safe, stable cache key (avoids relying on Object.hashCode())
-        String key = Integer.toHexString(Objects.hash(serialized));
+        String key = sha256Hex(serialized);
         if (cache != null) {
             Cache.ValueWrapper value = cache.get(key);
             if (value != null) return (AiInsightResponse) value.get();
@@ -71,8 +73,8 @@ public class AiInsightService {
                 if (response != null) {
                     JsonNode content = response.path("content");
                     for (JsonNode block : content) {
-                        if ("text".equals(block.path("type").asText())) {
-                            text = block.path("text").asText(null);
+                        if ("text".equals(block.path("type").asString(""))) {
+                            text = block.path("text").asString(null);
                             break;
                         }
                     }
@@ -101,5 +103,15 @@ public class AiInsightService {
     private String write(Object value) {
         try { return objectMapper.writeValueAsString(value); }
         catch (Exception ex) { return String.valueOf(value); }
+    }
+
+    private static String sha256Hex(String input) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(input.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
     }
 }

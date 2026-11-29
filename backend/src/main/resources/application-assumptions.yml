@@ -17,7 +17,7 @@ infinance:
   ai:
     enabled: ${INFINANCE_AI_ENABLED:false}
     api-key: ${ANTHROPIC_API_KEY:}
-    model: ${INFINANCE_AI_MODEL:claude-haiku-3-5}
+    model: ${INFINANCE_AI_MODEL:claude-haiku-5-5}
     endpoint: ${INFINANCE_AI_ENDPOINT:https://api.anthropic.com/v1/messages}
     prompt-template: "Explain these financial calculator results in plain language. Do not provide personalized investment, tax, or legal advice. Mention uncertainty and the educational disclaimer.\nResults: {{results}}"
   metals:
@@ -38,7 +38,7 @@ infinance:
     plan-tier: "Free / Starter (MCX reference pricing)"
     disclaimer: "Indicative MCX reference prices for financial planning and educational purposes only; not local jewellery retail prices (excludes GST, making charges, margins) and not for trading."
   disclaimer: "For educational purposes only; not investment, tax, or legal advice. Consult a SEBI-registered advisor or a Chartered Accountant."
-  current-financial-year: "2024-2025"
+  current-financial-year: "2026-2027"
   rates:
     # Authoritative sources: Ministry of Finance (DEA Small Savings Scheme Notifications), EPFO, PFRDA
     government-schemes:
@@ -103,9 +103,9 @@ infinance:
           - { min: 250000.00, max: 500000.00, rate: 5.00 }
           - { min: 500000.00, max: 1000000.00, rate: 20.00 }
           - { min: 1000000.00, max: null, rate: 30.00 }
-    fy-2024-2025:
-      financial-year: "2024-2025"
-      assessment-year: "2025-2026"
+    "2025-2026":
+      financial-year: "2025-2026"
+      assessment-year: "2026-2027"
       cess-percent: 4.00
       new-regime:
         standard-deduction: 75000.00
@@ -118,6 +118,36 @@ infinance:
           - { min: 1000000.00, max: 1200000.00, rate: 15.00 }
           - { min: 1200000.00, max: 1500000.00, rate: 20.00 }
           - { min: 1500000.00, max: null, rate: 30.00 }
+      old-regime:
+        standard-deduction: 50000.00
+        rebate87a-max-income: 500000.00
+        rebate87a-max-amount: 12500.00
+        section80c-limit: 150000.00
+        section80ccd1b-limit: 50000.00
+        section24b-self-occupied-limit: 200000.00
+        section80d-self-family-limit: 25000.00
+        section80d-parents-senior-limit: 50000.00
+        slabs:
+          - { min: 0.00, max: 250000.00, rate: 0.00 }
+          - { min: 250000.00, max: 500000.00, rate: 5.00 }
+          - { min: 500000.00, max: 1000000.00, rate: 20.00 }
+          - { min: 1000000.00, max: null, rate: 30.00 }
+    "2026-2027":
+      financial-year: "2026-2027"
+      assessment-year: "2027-2028"
+      cess-percent: 4.00
+      new-regime:
+        standard-deduction: 75000.00
+        rebate87a-max-income: 1200000.00
+        rebate87a-max-amount: 60000.00
+        slabs:
+          - { min: 0.00, max: 400000.00, rate: 0.00 }
+          - { min: 400000.00, max: 800000.00, rate: 5.00 }
+          - { min: 800000.00, max: 1200000.00, rate: 10.00 }
+          - { min: 1200000.00, max: 1600000.00, rate: 15.00 }
+          - { min: 1600000.00, max: 2000000.00, rate: 20.00 }
+          - { min: 2000000.00, max: 2400000.00, rate: 25.00 }
+          - { min: 2400000.00, max: null, rate: 30.00 }
       old-regime:
         standard-deduction: 50000.00
         rebate87a-max-income: 500000.00

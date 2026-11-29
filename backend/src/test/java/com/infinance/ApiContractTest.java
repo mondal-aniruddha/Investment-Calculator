@@ -50,7 +50,7 @@ class ApiContractTest {
     void taxSlabsContractReturnsConfiguredRegimes() throws Exception {
         mockMvc.perform(get("/api/v1/tax/slabs"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.newRegime", hasSize(6)))
+                .andExpect(jsonPath("$.newRegime", hasSize(7)))
                 .andExpect(jsonPath("$.oldRegime").isArray())
                 .andExpect(jsonPath("$.newRegime[0].ratePercent").isNumber())
                 .andExpect(jsonPath("$.oldRegime[0].displayRange").isString());

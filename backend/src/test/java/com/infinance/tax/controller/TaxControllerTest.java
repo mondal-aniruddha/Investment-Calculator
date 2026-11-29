@@ -74,4 +74,34 @@ class TaxControllerTest {
                 .andExpect(jsonPath("$.fieldErrors[0].field", is("grossSalary")))
                 .andExpect(jsonPath("$.fieldErrors[0].message", containsString("cannot be negative")));
     }
+
+    @Test
+    @DisplayName("POST /api/v1/tax/calculate defaults to FY 2026-2027 and AY 2027-2028")
+    void shouldDefaultToFy202627AndAy202728() throws Exception {
+        TaxCalculationRequestDto request = TaxCalculationRequestDto.builder()
+                .grossSalary(new BigDecimal("1275000.00"))
+                .build();
+
+        mockMvc.perform(post("/api/v1/tax/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.financialYear", is("2026-2027")))
+                .andExpect(jsonPath("$.assessmentYear", is("2027-2028")))
+                .andExpect(jsonPath("$.newRegime.totalTaxPayable", is(0.0)));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/tax/calculate returns 422 for unknown financial year")
+    void shouldRejectUnknownFinancialYear() throws Exception {
+        TaxCalculationRequestDto request = TaxCalculationRequestDto.builder()
+                .grossSalary(new BigDecimal("1000000.00"))
+                .financialYear("1999-2000")
+                .build();
+
+        mockMvc.perform(post("/api/v1/tax/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().is(422));
+    }
 }

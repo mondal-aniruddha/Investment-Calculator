@@ -15,9 +15,9 @@ const MYTHS = [
   },
   {
     myth: 'The Old Tax Regime is always better because it gives 80C deductions.',
-    fact: 'Under the New Tax Regime, any salaried individual earning up to ₹7.75 Lakhs pays ₹0 tax thanks to the ₹75,000 standard deduction and Section 87A rebate.',
+    fact: 'Under the New Tax Regime (FY 2026-27), any salaried individual earning up to ₹12.75 Lakhs pays ₹0 tax thanks to the ₹75,000 standard deduction and Section 87A rebate up to ₹60,000.',
     detail:
-      'For incomes above ₹10 Lakh, the Old Regime is only beneficial if your total deductions (80C, 80D, HRA, home loan interest) exceed ₹3.75–4.0 Lakhs.',
+      'For incomes above ₹12.75 Lakh, the Old Regime is only beneficial if your total deductions (80C, 80D, HRA, home loan interest) exceed the breakeven threshold — compare both in our Tax Comparator.',
   },
   {
     myth: 'Endowment life insurance policies give both high insurance and great returns.',

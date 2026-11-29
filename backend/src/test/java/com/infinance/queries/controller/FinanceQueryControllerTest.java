@@ -202,7 +202,7 @@ class FinanceQueryControllerTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        String id = objectMapper.readTree(responseContent).path("content").get(0).path("id").asText();
+        String id = objectMapper.readTree(responseContent).path("content").get(0).path("id").asString();
 
         // Update status without auth -> 401
         mockMvc.perform(patch("/api/v1/admin/queries/" + id + "/status")

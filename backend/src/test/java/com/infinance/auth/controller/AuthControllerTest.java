@@ -78,7 +78,7 @@ class AuthControllerTest {
                                 .andReturn();
 
                 JsonNode regNode = objectMapper.readTree(regResult.getResponse().getContentAsString());
-                String challengeId = regNode.get("challengeId").asText();
+                String challengeId = regNode.get("challengeId").asString();
                 String sentCode = devOtpDeliveryProvider.getLastSentCode();
                 assertThat(sentCode).isNotNull().hasSize(6);
 
@@ -199,7 +199,7 @@ class AuthControllerTest {
                                 .andExpect(status().isOk())
                                 .andReturn();
                 String regChallengeId = objectMapper.readTree(regRes.getResponse().getContentAsString())
-                                .get("challengeId").asText();
+                                .get("challengeId").asString();
                 mockMvc.perform(post("/api/v1/auth/register/verify")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(new OtpVerifyRequest(regChallengeId,
@@ -218,7 +218,7 @@ class AuthControllerTest {
                                 .andReturn();
 
                 String twoFaChallengeId = objectMapper.readTree(loginRes.getResponse().getContentAsString())
-                                .get("challengeId").asText();
+                                .get("challengeId").asString();
 
                 // Login Step 2a: Wrong OTP must return 422 (never 401!)
                 TwoFactorVerifyRequest wrongOtp = new TwoFactorVerifyRequest(twoFaChallengeId, "000000", null);
@@ -252,7 +252,7 @@ class AuthControllerTest {
                                 .andExpect(status().isOk())
                                 .andReturn();
                 String regChallengeId = objectMapper.readTree(regRes.getResponse().getContentAsString())
-                                .get("challengeId").asText();
+                                .get("challengeId").asString();
                 MvcResult verifyRes = mockMvc.perform(post("/api/v1/auth/register/verify")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(new OtpVerifyRequest(regChallengeId,
@@ -262,7 +262,7 @@ class AuthControllerTest {
 
                 JsonNode backupCodesArray = objectMapper.readTree(verifyRes.getResponse().getContentAsString())
                                 .get("backupCodes");
-                String firstBackupCode = backupCodesArray.get(0).asText();
+                String firstBackupCode = backupCodesArray.get(0).asString();
 
                 // Initiate 2FA Login
                 MvcResult loginRes = mockMvc.perform(post("/api/v1/auth/login")
@@ -271,7 +271,7 @@ class AuthControllerTest {
                                 .andExpect(status().isOk())
                                 .andReturn();
                 String challengeId1 = objectMapper.readTree(loginRes.getResponse().getContentAsString())
-                                .get("challengeId").asText();
+                                .get("challengeId").asString();
 
                 // Use backup code
                 mockMvc.perform(post("/api/v1/auth/2fa/verify")
@@ -288,7 +288,7 @@ class AuthControllerTest {
                                 .andExpect(status().isOk())
                                 .andReturn();
                 String challengeId2 = objectMapper.readTree(loginRes2.getResponse().getContentAsString())
-                                .get("challengeId").asText();
+                                .get("challengeId").asString();
 
                 mockMvc.perform(post("/api/v1/auth/2fa/verify")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -352,7 +352,7 @@ class AuthControllerTest {
                                 .andExpect(status().isOk())
                                 .andReturn();
                 String challengeId = objectMapper.readTree(regRes.getResponse().getContentAsString()).get("challengeId")
-                                .asText();
+                                .asString();
 
                 // Attempting to use challengeId as Bearer token on /api/v1/auth/profile must
                 // return 401 UNAUTHORIZED

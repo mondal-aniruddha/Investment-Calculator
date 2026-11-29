@@ -35,43 +35,54 @@ class RateVerificationAssertionTest {
     }
 
     @Test
-    @DisplayName("Verify Income Tax New Regime parameters match Finance (No. 2) Act 2024")
+    @DisplayName("Verify Income Tax New Regime parameters match FY 2026-27 (Income-tax Act, 2025) & FY 2024-25")
     void testTaxNewRegimeMatchesVerificationReport() {
-        assertEquals("2024-2025", properties.getCurrentFinancialYear());
+        assertEquals("2026-2027", properties.getCurrentFinancialYear());
 
+        FinancialProperties.TaxYearConfig taxConfig2627 = properties.getTax().get("2026-2027");
+        assertNotNull(taxConfig2627, "Tax configuration for 2026-2027 must be present");
+        assertEquals("2027-2028", taxConfig2627.getAssessmentYear());
+        assertBigDecimalEquals(new BigDecimal("4.00"), taxConfig2627.getCessPercent(), "Cess percent");
+
+        FinancialProperties.RegimeConfig newRegime2627 = taxConfig2627.getNewRegime();
+        assertBigDecimalEquals(new BigDecimal("75000.00"), newRegime2627.getStandardDeduction(),
+                "New regime standard deduction");
+        assertBigDecimalEquals(new BigDecimal("1200000.00"), newRegime2627.getRebate87aMaxIncome(), "87A max income");
+        assertBigDecimalEquals(new BigDecimal("60000.00"), newRegime2627.getRebate87aMaxAmount(), "87A max rebate");
+
+        // Verify Engine constants match FY 2026-27
+        assertBigDecimalEquals(new BigDecimal("75000.00"), IncomeTaxEngine.STD_DEDUCTION_NEW_REGIME,
+                "Engine standard deduction new");
+        assertBigDecimalEquals(new BigDecimal("1200000.00"), IncomeTaxEngine.REBATE_87A_LIMIT_NEW,
+                "Engine rebate limit new");
+        assertBigDecimalEquals(new BigDecimal("60000.00"), IncomeTaxEngine.REBATE_87A_MAX_NEW, "Engine rebate max new");
+
+        // Verify 7 slabs under New Regime FY 2026-27
+        List<FinancialProperties.SlabItemConfig> slabs2627 = newRegime2627.getSlabs();
+        assertEquals(7, slabs2627.size());
+        assertBigDecimalEquals(new BigDecimal("0.00"), slabs2627.get(0).getRate());
+        assertBigDecimalEquals(new BigDecimal("400000.00"), slabs2627.get(0).getMax());
+        assertBigDecimalEquals(new BigDecimal("5.00"), slabs2627.get(1).getRate());
+        assertBigDecimalEquals(new BigDecimal("800000.00"), slabs2627.get(1).getMax());
+        assertBigDecimalEquals(new BigDecimal("10.00"), slabs2627.get(2).getRate());
+        assertBigDecimalEquals(new BigDecimal("1200000.00"), slabs2627.get(2).getMax());
+        assertBigDecimalEquals(new BigDecimal("15.00"), slabs2627.get(3).getRate());
+        assertBigDecimalEquals(new BigDecimal("1600000.00"), slabs2627.get(3).getMax());
+        assertBigDecimalEquals(new BigDecimal("20.00"), slabs2627.get(4).getRate());
+        assertBigDecimalEquals(new BigDecimal("2000000.00"), slabs2627.get(4).getMax());
+        assertBigDecimalEquals(new BigDecimal("25.00"), slabs2627.get(5).getRate());
+        assertBigDecimalEquals(new BigDecimal("2400000.00"), slabs2627.get(5).getMax());
+        assertBigDecimalEquals(new BigDecimal("30.00"), slabs2627.get(6).getRate());
+        assertNull(slabs2627.get(6).getMax());
+
+        // Also verify historical FY 2024-2025 config remains intact
         FinancialProperties.TaxYearConfig taxConfig = properties.getTax().get("2024-2025");
         assertNotNull(taxConfig, "Tax configuration for 2024-2025 must be present");
         assertEquals("2025-2026", taxConfig.getAssessmentYear());
-        assertBigDecimalEquals(new BigDecimal("4.00"), taxConfig.getCessPercent(), "Cess percent");
-
         FinancialProperties.RegimeConfig newRegime = taxConfig.getNewRegime();
-        assertBigDecimalEquals(new BigDecimal("75000.00"), newRegime.getStandardDeduction(),
-                "New regime standard deduction");
-        assertBigDecimalEquals(new BigDecimal("700000.00"), newRegime.getRebate87aMaxIncome(), "87A max income");
-        assertBigDecimalEquals(new BigDecimal("25000.00"), newRegime.getRebate87aMaxAmount(), "87A max rebate");
-
-        // Verify Engine constants match
-        assertBigDecimalEquals(new BigDecimal("75000.00"), IncomeTaxEngine.STD_DEDUCTION_NEW_REGIME,
-                "Engine standard deduction new");
-        assertBigDecimalEquals(new BigDecimal("700000.00"), IncomeTaxEngine.REBATE_87A_LIMIT_NEW,
-                "Engine rebate limit new");
-        assertBigDecimalEquals(new BigDecimal("25000.00"), IncomeTaxEngine.REBATE_87A_MAX_NEW, "Engine rebate max new");
-
-        // Verify 6 slabs under New Regime (Section 115BAC)
-        List<FinancialProperties.SlabItemConfig> slabs = newRegime.getSlabs();
-        assertEquals(6, slabs.size());
-        assertBigDecimalEquals(new BigDecimal("0.00"), slabs.get(0).getRate());
-        assertBigDecimalEquals(new BigDecimal("300000.00"), slabs.get(0).getMax());
-        assertBigDecimalEquals(new BigDecimal("5.00"), slabs.get(1).getRate());
-        assertBigDecimalEquals(new BigDecimal("700000.00"), slabs.get(1).getMax());
-        assertBigDecimalEquals(new BigDecimal("10.00"), slabs.get(2).getRate());
-        assertBigDecimalEquals(new BigDecimal("1000000.00"), slabs.get(2).getMax());
-        assertBigDecimalEquals(new BigDecimal("15.00"), slabs.get(3).getRate());
-        assertBigDecimalEquals(new BigDecimal("1200000.00"), slabs.get(3).getMax());
-        assertBigDecimalEquals(new BigDecimal("20.00"), slabs.get(4).getRate());
-        assertBigDecimalEquals(new BigDecimal("1500000.00"), slabs.get(4).getMax());
-        assertBigDecimalEquals(new BigDecimal("30.00"), slabs.get(5).getRate());
-        assertNull(slabs.get(5).getMax());
+        assertBigDecimalEquals(new BigDecimal("700000.00"), newRegime.getRebate87aMaxIncome(), "FY24-25 87A max income");
+        assertBigDecimalEquals(new BigDecimal("25000.00"), newRegime.getRebate87aMaxAmount(), "FY24-25 87A max rebate");
+        assertEquals(6, newRegime.getSlabs().size());
     }
 
     @Test

@@ -147,10 +147,12 @@ docker-compose up --build
 Kubernetes manifests are located under `deploy/k8s/`:
 ```bash
 kubectl apply -f deploy/k8s/namespace.yaml
-kubectl apply -f deploy/k8s/secrets.yaml
+# Copy deploy/k8s/secret.example.yaml to secret.yaml, fill in real secrets, then:
+kubectl apply -f deploy/k8s/secret.yaml
 kubectl apply -f deploy/k8s/configmap.yaml
-kubectl apply -f deploy/k8s/backend-deployment.yaml
-kubectl apply -f deploy/k8s/frontend-deployment.yaml
+kubectl apply -f deploy/k8s/mysql.yaml
+kubectl apply -f deploy/k8s/backend.yaml
+kubectl apply -f deploy/k8s/frontend.yaml
 kubectl apply -f deploy/k8s/ingress.yaml
 ```
 
