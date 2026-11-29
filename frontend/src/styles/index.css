@@ -22,13 +22,14 @@
   --bg-subtle: var(--bg);
   --ink: #3a0f34;
   --ink-muted: #6b4f6a;
-  --ink-faint: #836e85;
+  --ink-faint: #6c576e;
   --line: #c5ccd3;
   --line-subtle: #d2d8de;
   --border-default: var(--line);
 
   /* Accent & highlights */
   --accent: #eaaa00;
+  --accent-text: #855800;
   --accent-light: #f3c44e;
   --accent-mid: #3a0f34;
   --accent-soft: rgba(234, 170, 0, 0.15);
@@ -111,6 +112,7 @@
   --border-default: var(--line);
 
   --accent: #eaaa00;
+  --accent-text: #f3c44e;
   --accent-light: #fcd34d;
   --accent-mid: #eaaa00;
   --accent-soft: rgba(234, 170, 0, 0.2);

@@ -98,4 +98,10 @@ export const ENDPOINTS = {
     SUBMIT: '/api/v1/queries',
     ADMIN_LIST: '/api/v1/admin/queries',
   },
+  BEGINNER: {
+    BUDGET: '/api/v1/beginner/budget',
+    CREDIT_CARD_PAYOFF: '/api/v1/beginner/credit-card-payoff',
+    EMERGENCY_FUND: '/api/v1/beginner/emergency-fund',
+    HOME_LOAN_TAX: '/api/v1/beginner/home-loan-tax',
+  },
 }

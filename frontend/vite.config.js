@@ -52,6 +52,8 @@ export default defineConfig(({ mode }) => {
     test: {
       include: ['src/**/*.{test,spec}.{js,jsx}'],
       exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
+      // Explicit pool configuration for Vitest v5 on Node v26
+      pool: 'vmForks',
     },
   }
 })

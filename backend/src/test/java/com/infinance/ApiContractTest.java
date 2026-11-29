@@ -57,6 +57,18 @@ class ApiContractTest {
     }
 
     @Test
+    void beginnerBudgetEndpointIsPublicAndResponds() throws Exception {
+        var body = "{\"monthlyIncome\":80000,\"essentialExpenses\":35000," +
+                   "\"discretionaryExpenses\":20000,\"savingsAndInvestments\":15000}";
+        mockMvc.perform(post("/api/v1/beginner/budget")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").isString())
+                .andExpect(jsonPath("$.disclaimer").isString());
+    }
+
+    @Test
     void invalidSipContractUsesStructuredValidationError() throws Exception {
         mockMvc.perform(post("/api/v1/investing/sip")
                         .contentType(MediaType.APPLICATION_JSON)

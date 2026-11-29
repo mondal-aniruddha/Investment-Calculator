@@ -92,6 +92,7 @@ public class SecurityConfiguration {
                                 ApiConstants.LEARN + "/**",
                                 ApiConstants.GLOSSARY + "/**",
                                 ApiConstants.QUERIES + "/**",
+                                ApiConstants.BEGINNER + "/**",
                                 ApiConstants.CONFIG + "/owner-contact",
                                 ApiConstants.CONFIG + "/team",
                                 ApiConstants.CONFIG + "/assumptions",
