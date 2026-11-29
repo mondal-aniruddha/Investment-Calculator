@@ -1,7 +1,7 @@
 /**
  * authApi.js — API client methods for authentication, profile, OTP, 2FA, and saved scenarios.
  */
-import { request } from '../../../shared/api/httpClient'
+import { request, ensureCsrfToken, refreshAccessToken } from '../../../shared/api/httpClient'
 import { ENDPOINTS } from '../../../shared/api/endpoints'
 
 /**
@@ -84,6 +84,21 @@ export async function verifyTwoFactor(payload) {
     method: 'POST',
     body: JSON.stringify(payload),
   })
+}
+
+/**
+ * Refreshes the short-lived access token using the HttpOnly refresh cookie + CSRF token.
+ */
+export async function refreshSession() {
+  return refreshAccessToken()
+}
+
+/**
+ * Revokes the server refresh token family and clears the HttpOnly refresh cookie.
+ */
+export async function logoutSession() {
+  await ensureCsrfToken()
+  return request(ENDPOINTS.AUTH.LOGOUT, { method: 'POST' })
 }
 
 /**

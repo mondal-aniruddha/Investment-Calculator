@@ -32,6 +32,8 @@ management:
       show-details: when-authorized
 
 infinance:
+  jwt:
+    cookie-secure: ${INFINANCE_JWT_COOKIE_SECURE:true}
   otp:
     provider: ${INFINANCE_OTP_PROVIDER:twilio}
     secret: ${INFINANCE_OTP_SECRET}

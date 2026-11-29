@@ -2,7 +2,7 @@
  * Unit tests for httpClient.js and endpoints.js — Phase 7.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { httpClient, getApiUrl, ApiError } from '../httpClient'
+import { httpClient, getApiUrl, ApiError, setAccessToken, getAccessToken } from '../httpClient'
 import { ENDPOINTS } from '../endpoints'
 
 describe('endpoints.js', () => {
@@ -19,22 +19,8 @@ describe('endpoints.js', () => {
 })
 
 describe('httpClient.js', () => {
-  let mockStore = {}
-
   beforeEach(() => {
-    mockStore = {}
-    globalThis.sessionStorage = {
-      getItem: vi.fn((k) => mockStore[k] || null),
-      setItem: vi.fn((k, v) => {
-        mockStore[k] = String(v)
-      }),
-      removeItem: vi.fn((k) => {
-        delete mockStore[k]
-      }),
-      clear: vi.fn(() => {
-        mockStore = {}
-      }),
-    }
+    setAccessToken(null)
     vi.restoreAllMocks()
   })
 
@@ -60,8 +46,8 @@ describe('httpClient.js', () => {
     )
   })
 
-  it('attaches Authorization header when token is present in sessionStorage', async () => {
-    sessionStorage.setItem('infinance-token', 'mock-jwt-token')
+  it('attaches Authorization header when token is present in memory', async () => {
+    setAccessToken('mock-jwt-token')
 
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
@@ -93,8 +79,8 @@ describe('httpClient.js', () => {
     await expect(httpClient.post('/api/v1/test', {})).rejects.toThrow(ApiError)
   })
 
-  it('handles 401 response by removing session token', async () => {
-    sessionStorage.setItem('infinance-token', 'expired-token')
+  it('handles 401 response by clearing in-memory token when refresh fails', async () => {
+    setAccessToken('expired-token')
 
     global.fetch = vi.fn().mockResolvedValue({
       ok: false,
@@ -104,7 +90,7 @@ describe('httpClient.js', () => {
     })
 
     await expect(httpClient.get('/api/v1/auth/profile')).rejects.toThrow(ApiError)
-    expect(sessionStorage.getItem('infinance-token')).toBeNull()
+    expect(getAccessToken()).toBeNull()
   })
 
   it('detects HTML response and throws API_UNREACHABLE without retrying', async () => {

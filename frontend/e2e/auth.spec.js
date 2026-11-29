@@ -70,7 +70,7 @@ test('password show/hide toggle toggles input type', async ({ page }) => {
   await expect(passwordInput).toHaveAttribute('type', 'password')
 })
 
-test('successful login stores token in sessionStorage and updates header', async ({ page }) => {
+test('successful login keeps token out of browser storage and updates header', async ({ page }) => {
   await page.route('**/api/v1/auth/login', async (route) => {
     await route.fulfill({
       status: 200,
@@ -98,24 +98,38 @@ test('successful login stores token in sessionStorage and updates header', async
   await expect(page.getByText(/signed in successfully/i)).toBeVisible()
   await expect(page.getByText('Alex Morgan')).toBeVisible()
 
-  // Verify token stored in sessionStorage, not localStorage
+  // Verify token is kept in memory, NOT stored in sessionStorage or localStorage
   const sessionToken = await page.evaluate(() => sessionStorage.getItem('infinance-token'))
-  expect(sessionToken).toBe('mock-jwt-token-12345')
+  expect(sessionToken).toBeNull()
   const localToken = await page.evaluate(() => localStorage.getItem('infinance-token'))
   expect(localToken).toBeNull()
 })
 
-test('authenticated user can access /account, view details and logout', async ({ page }) => {
-  // Pre-seed sessionStorage with token and user profile
-  await page.addInitScript(() => {
-    sessionStorage.setItem('infinance-token', 'mock-jwt-token-12345')
-    sessionStorage.setItem('infinance-user', JSON.stringify({
-      id: 'user-uuid-1',
-      email: 'alex@example.com',
-      displayName: 'Alex Morgan',
-      username: 'alexm',
-      createdAt: '2026-10-01T10:00:00Z',
-    }))
+test('authenticated user can access /account via refresh cookie, view details and logout', async ({ page }) => {
+  await page.route('**/api/v1/auth/csrf', async (route) => {
+    await route.fulfill({ status: 204, body: '' })
+  })
+
+  await page.route('**/api/v1/auth/refresh', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        token: 'mock-jwt-token-12345',
+        expiresAt: '2026-10-03T12:00:00Z',
+        profile: {
+          id: 'user-uuid-1',
+          email: 'alex@example.com',
+          displayName: 'Alex Morgan',
+          username: 'alexm',
+          createdAt: '2026-10-01T10:00:00Z',
+        },
+      }),
+    })
+  })
+
+  await page.route('**/api/v1/auth/logout', async (route) => {
+    await route.fulfill({ status: 204, body: '' })
   })
 
   await page.route('**/api/v1/auth/me', async (route) => {
@@ -224,7 +238,7 @@ test('registration flow triggers OTP step, enters 6 digits, and signs in', async
   // Completes verification and navigates to home/auth destination
   await expect(page.getByText(/account created successfully/i)).toBeVisible()
   const sessionToken = await page.evaluate(() => sessionStorage.getItem('infinance-token'))
-  expect(sessionToken).toBe('mock-jwt-token-verified')
+  expect(sessionToken).toBeNull()
 })
 
 test('2FA login flow presents OTP input after valid password and verifies successfully', async ({ page }) => {
@@ -285,7 +299,7 @@ test('2FA login flow presents OTP input after valid password and verifies succes
 
   await expect(page.getByText(/signed in successfully/i)).toBeVisible()
   const token = await page.evaluate(() => sessionStorage.getItem('infinance-token'))
-  expect(token).toBe('mock-2fa-verified-token')
+  expect(token).toBeNull()
 })
 
 test('wrong OTP displays 422 error and preserves sessionStorage without clearing auth', async ({ page }) => {
@@ -386,5 +400,5 @@ test('can switch to backup code for 2FA login', async ({ page }) => {
 
   await expect(page.getByText(/signed in successfully/i)).toBeVisible()
   const token = await page.evaluate(() => sessionStorage.getItem('infinance-token'))
-  expect(token).toBe('backup-code-token')
+  expect(token).toBeNull()
 })

@@ -1,7 +1,7 @@
 // AuthContext — authentication state, login, register, OTP verification, and 2FA flows.
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { request } from '../services/api'
+import { setAccessToken } from '../shared/api/httpClient'
 import { useToast } from './ToastContext'
 import {
   register as apiRegister,
@@ -9,6 +9,8 @@ import {
   login as apiLogin,
   verifyTwoFactor as apiVerifyTwoFactor,
   resendOtp as apiResendOtp,
+  refreshSession as apiRefreshSession,
+  logoutSession as apiLogoutSession,
 } from '../features/auth/api/authApi'
 
 const AuthContext = createContext(null)
@@ -17,51 +19,26 @@ export function AuthProvider({ children }) {
   const { t } = useTranslation()
   const toast = useToast()
 
-  const [token, setToken] = useState(() => {
-    if (typeof sessionStorage !== 'undefined') {
-      return sessionStorage.getItem('infinance-token') || null
-    }
-    return null
-  })
-
-  const [user, setUser] = useState(() => {
-    if (typeof sessionStorage !== 'undefined') {
-      const stored = sessionStorage.getItem('infinance-user')
-      if (stored) {
-        try {
-          return JSON.parse(stored)
-        } catch {
-          return null
-        }
-      }
-    }
-    return null
-  })
-
+  // Short-lived JWT is kept strictly in memory (never sessionStorage/localStorage).
+  const [token, setToken] = useState(null)
+  const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  // Validate token and hydrate user profile on mount
+  // Silently restore session on mount via HttpOnly refresh cookie
   useEffect(() => {
     let isMounted = true
     const initAuth = async () => {
-      const currentToken = sessionStorage.getItem('infinance-token')
-      if (!currentToken) {
-        if (isMounted) setLoading(false)
-        return
-      }
       try {
-        const profile = await request('/api/v1/auth/me')
-        if (isMounted) {
-          setUser(profile)
-          sessionStorage.setItem('infinance-user', JSON.stringify(profile))
+        const refreshed = await apiRefreshSession()
+        if (isMounted && refreshed?.token) {
+          setAccessToken(refreshed.token)
+          setToken(refreshed.token)
+          if (refreshed.profile) {
+            setUser(refreshed.profile)
+          }
         }
-      } catch (err) {
-        if (isMounted && err?.status === 401) {
-          sessionStorage.removeItem('infinance-token')
-          sessionStorage.removeItem('infinance-user')
-          setToken(null)
-          setUser(null)
-        }
+      } catch {
+        // Unauthenticated or backend unreachable
       } finally {
         if (isMounted) setLoading(false)
       }
@@ -70,6 +47,7 @@ export function AuthProvider({ children }) {
     initAuth()
 
     const handleExpired = () => {
+      setAccessToken(null)
       setToken(null)
       setUser(null)
       toast.error(t('auth.sessionExpired'))
@@ -83,16 +61,15 @@ export function AuthProvider({ children }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   /**
-   * Shared: store token + profile to sessionStorage and update state.
+   * Shared: store access token in memory + profile in React state.
    * Only called when res contains a real session token (not a challenge).
    */
   const completeAuth = useCallback((res) => {
     if (res.token) {
-      sessionStorage.setItem('infinance-token', res.token)
+      setAccessToken(res.token)
       setToken(res.token)
     }
     if (res.profile) {
-      sessionStorage.setItem('infinance-user', JSON.stringify(res.profile))
       setUser(res.profile)
     }
   }, [])
@@ -181,11 +158,16 @@ export function AuthProvider({ children }) {
     return apiResendOtp({ challengeId, ...(channel ? { channel } : {}) })
   }, [])
 
-  const logout = useCallback(() => {
-    sessionStorage.removeItem('infinance-token')
-    sessionStorage.removeItem('infinance-user')
-    setToken(null)
-    setUser(null)
+  const logout = useCallback(async () => {
+    try {
+      await apiLogoutSession()
+    } catch {
+      // Clear local auth state even if server revoke fails
+    } finally {
+      setAccessToken(null)
+      setToken(null)
+      setUser(null)
+    }
   }, [])
 
   const value = {

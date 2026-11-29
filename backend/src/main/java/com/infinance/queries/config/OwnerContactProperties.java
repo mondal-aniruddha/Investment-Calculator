@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "infinance.owner")
 public class OwnerContactProperties {
     private String name = "Aniruddha Mondal";
-    private String whatsapp = "+91 8013292565";
-    private String email = "aniruddha0266@gmail.com";
+    private String whatsapp = "";
+    private String email = "contact@example.com";
 
     public String getName() {
         return name;
