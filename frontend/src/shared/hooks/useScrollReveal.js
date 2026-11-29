@@ -13,6 +13,8 @@ import { useEffect, useRef } from 'react'
  */
 export function useScrollReveal(options = {}) {
   const ref = useRef(null)
+  const threshold = options.threshold ?? 0.12
+  const rootMargin = options.rootMargin ?? '0px 0px -40px 0px'
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -57,9 +59,8 @@ export function useScrollReveal(options = {}) {
         })
       },
       {
-        threshold: 0.12,
-        rootMargin: '0px 0px -40px 0px',
-        ...options,
+        threshold,
+        rootMargin,
       }
     )
 
@@ -68,7 +69,7 @@ export function useScrollReveal(options = {}) {
     return () => {
       observer.disconnect()
     }
-  }, [])
+  }, [threshold, rootMargin])
 
   return ref
 }

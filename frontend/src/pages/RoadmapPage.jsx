@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { SEO } from '../components/shared/SEO'
 import { MythsAndFaq } from '../components/shared/MythsAndFaq'
 import { Term } from '../components/shared/Term'

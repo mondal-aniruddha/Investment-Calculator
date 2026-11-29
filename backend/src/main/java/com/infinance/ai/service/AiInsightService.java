@@ -1,7 +1,7 @@
 package com.infinance.ai.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.ai.dto.AiInsightRequest;
 import com.infinance.ai.dto.AiInsightResponse;
 import com.infinance.common.config.AiProperties;
@@ -16,6 +16,10 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Map;
 
 @Service
@@ -25,14 +29,16 @@ public class AiInsightService {
 
     private final AiProperties properties;
     private final FinancialProperties financialProperties;
-    private final JsonMapper mapper = JsonMapper.builder().findAndAddModules().build();
+    /** Boot-managed ObjectMapper — shared, not created per call. */
+    private final ObjectMapper objectMapper;
     private final Cache cache;
     private final RestClient client;
 
     public AiInsightService(AiProperties properties, FinancialProperties financialProperties,
-                            CacheManager cacheManager) {
+                            CacheManager cacheManager, ObjectMapper objectMapper) {
         this.properties = properties;
         this.financialProperties = financialProperties;
+        this.objectMapper = objectMapper;
         this.cache = cacheManager.getCache("ai-insights");
 
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -48,7 +54,7 @@ public class AiInsightService {
             return new AiInsightResponse(true, null, disclaimer, "NOT_CONFIGURED");
         }
         String serialized = write(request.calculationResult());
-        String key = Integer.toHexString(serialized.hashCode());
+        String key = sha256Hex(serialized);
         if (cache != null) {
             Cache.ValueWrapper value = cache.get(key);
             if (value != null) return (AiInsightResponse) value.get();
@@ -62,7 +68,17 @@ public class AiInsightService {
                         .body(Map.of("model", properties.getModel(), "max_tokens", 700,
                                 "messages", new Object[]{Map.of("role", "user", "content", prompt)}))
                         .retrieve().body(JsonNode.class);
-                String text = response == null ? null : response.at("/content/0/text").asText(null);
+                // Read the first text content block safely (Anthropic API: content[].type="text")
+                String text = null;
+                if (response != null) {
+                    JsonNode content = response.path("content");
+                    for (JsonNode block : content) {
+                        if ("text".equals(block.path("type").asString(""))) {
+                            text = block.path("text").asString(null);
+                            break;
+                        }
+                    }
+                }
                 AiInsightResponse result = new AiInsightResponse(true, text, disclaimer, "GENERATED");
                 if (cache != null) cache.put(key, result);
                 return result;
@@ -85,7 +101,17 @@ public class AiInsightService {
     }
 
     private String write(Object value) {
-        try { return mapper.writeValueAsString(value); }
+        try { return objectMapper.writeValueAsString(value); }
         catch (Exception ex) { return String.valueOf(value); }
+    }
+
+    private static String sha256Hex(String input) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(input.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
     }
 }

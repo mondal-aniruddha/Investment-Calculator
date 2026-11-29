@@ -13,11 +13,23 @@ spec:
       labels:
         app: frontend
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
       containers:
         - name: frontend
-          image: ghcr.io/your-org/infinance-calculator-frontend:latest
+          image: ghcr.io/your-org/infinance-calculator-frontend:1.0.0
+          securityContext:
+            allowPrivilegeEscalation: false
           ports:
             - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
           readinessProbe:
             httpGet:
               path: /

@@ -14,6 +14,8 @@ import { useEffect, useRef } from 'react'
  */
 export function useReveal(options = {}) {
   const ref = useRef(null)
+  const threshold = options.threshold ?? 0.15
+  const rootMargin = options.rootMargin ?? '0px 0px -30px 0px'
 
   useEffect(() => {
     const el = ref.current
@@ -43,9 +45,8 @@ export function useReveal(options = {}) {
         })
       },
       {
-        threshold: options.threshold ?? 0.15,
-        rootMargin: options.rootMargin ?? '0px 0px -30px 0px',
-        ...options,
+        threshold,
+        rootMargin,
       }
     )
 
@@ -54,7 +55,7 @@ export function useReveal(options = {}) {
     return () => {
       observer.disconnect()
     }
-  }, [options.threshold, options.rootMargin])
+  }, [threshold, rootMargin])
 
   return ref
 }

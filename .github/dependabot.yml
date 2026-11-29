@@ -1,0 +1,24 @@
+version: 2
+updates:
+  # Maven (backend)
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+    ignore:
+      # jqwik 1.10.x contains a prompt injection in its build artifacts.
+      # Stay on 1.9.x until a clean 1.10.x+ release is confirmed.
+      - dependency-name: net.jqwik:jqwik
+        versions: ["[1.10.0,)"]
+
+  # npm (frontend)
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+
+  # GitHub Actions
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

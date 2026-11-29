@@ -12,6 +12,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ProductionConfigurationValidatorTest {
 
+    private AdminSecurityProperties validAdminProps() {
+        AdminSecurityProperties admin = new AdminSecurityProperties();
+        admin.setUsername("infinance-admin");
+        admin.setPassword("Str0ng-Pr0d-P@ssword!");
+        return admin;
+    }
+
     private OtpProperties createValidProdOtpProperties() {
         OtpProperties otp = new OtpProperties();
         otp.setProvider("twilio");
@@ -24,6 +31,19 @@ class ProductionConfigurationValidatorTest {
         return otp;
     }
 
+    private ProductionConfigurationValidator validValidator() {
+        JwtProperties jwtProps = new JwtProperties();
+        jwtProps.setSecret("valid-production-jwt-secret-key-at-least-32-chars-long");
+        EncryptionProperties encProps = new EncryptionProperties();
+        encProps.setSecret("super-secret-prod-encryption-key-1234");
+        MockEnvironment env = new MockEnvironment();
+        env.setProperty("spring.datasource.url", "jdbc:mysql://prod-db:3306/infinance");
+        env.setProperty("spring.datasource.username", "infinance_app");
+        env.setProperty("spring.datasource.password", "secure-db-password-123");
+        return new ProductionConfigurationValidator(jwtProps, encProps, createValidProdOtpProperties(),
+                validAdminProps(), env);
+    }
+
     @Test
     @DisplayName("Fails if JWT secret is dev default in production")
     void failsOnDevJwtSecret() {
@@ -33,14 +53,13 @@ class ProductionConfigurationValidatorTest {
         EncryptionProperties encProps = new EncryptionProperties();
         encProps.setSecret("super-secret-prod-encryption-key-1234");
 
-        OtpProperties otpProps = createValidProdOtpProperties();
-
         MockEnvironment env = new MockEnvironment();
         env.setProperty("spring.datasource.url", "jdbc:mysql://prod-db:3306/infinance");
         env.setProperty("spring.datasource.username", "infinance_app");
         env.setProperty("spring.datasource.password", "secure-db-password-123");
 
-        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(jwtProps, encProps, otpProps, env);
+        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(
+                jwtProps, encProps, createValidProdOtpProperties(), validAdminProps(), env);
 
         assertThatThrownBy(validator::validate)
                 .isInstanceOf(IllegalStateException.class)
@@ -56,14 +75,13 @@ class ProductionConfigurationValidatorTest {
         EncryptionProperties encProps = new EncryptionProperties();
         encProps.setSecret(ProductionConfigurationValidator.DEV_ENCRYPTION_DEFAULT_1);
 
-        OtpProperties otpProps = createValidProdOtpProperties();
-
         MockEnvironment env = new MockEnvironment();
         env.setProperty("spring.datasource.url", "jdbc:mysql://prod-db:3306/infinance");
         env.setProperty("spring.datasource.username", "infinance_app");
         env.setProperty("spring.datasource.password", "secure-db-password-123");
 
-        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(jwtProps, encProps, otpProps, env);
+        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(
+                jwtProps, encProps, createValidProdOtpProperties(), validAdminProps(), env);
 
         assertThatThrownBy(validator::validate)
                 .isInstanceOf(IllegalStateException.class)
@@ -79,14 +97,13 @@ class ProductionConfigurationValidatorTest {
         EncryptionProperties encProps = new EncryptionProperties();
         encProps.setSecret("super-secret-prod-encryption-key-1234");
 
-        OtpProperties otpProps = createValidProdOtpProperties();
-
         MockEnvironment env = new MockEnvironment();
         env.setProperty("spring.datasource.url", "jdbc:h2:mem:test");
         env.setProperty("spring.datasource.username", "sa");
         env.setProperty("spring.datasource.password", "");
 
-        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(jwtProps, encProps, otpProps, env);
+        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(
+                jwtProps, encProps, createValidProdOtpProperties(), validAdminProps(), env);
 
         assertThatThrownBy(validator::validate)
                 .isInstanceOf(IllegalStateException.class)
@@ -110,7 +127,8 @@ class ProductionConfigurationValidatorTest {
         env.setProperty("spring.datasource.username", "infinance_app");
         env.setProperty("spring.datasource.password", "secure-db-password-123");
 
-        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(jwtProps, encProps, otpProps, env);
+        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(
+                jwtProps, encProps, otpProps, validAdminProps(), env);
 
         assertThatThrownBy(validator::validate)
                 .isInstanceOf(IllegalStateException.class)
@@ -134,7 +152,8 @@ class ProductionConfigurationValidatorTest {
         env.setProperty("spring.datasource.username", "infinance_app");
         env.setProperty("spring.datasource.password", "secure-db-password-123");
 
-        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(jwtProps, encProps, otpProps, env);
+        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(
+                jwtProps, encProps, otpProps, validAdminProps(), env);
 
         assertThatThrownBy(validator::validate)
                 .isInstanceOf(IllegalStateException.class)
@@ -158,7 +177,8 @@ class ProductionConfigurationValidatorTest {
         env.setProperty("spring.datasource.username", "infinance_app");
         env.setProperty("spring.datasource.password", "secure-db-password-123");
 
-        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(jwtProps, encProps, otpProps, env);
+        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(
+                jwtProps, encProps, otpProps, validAdminProps(), env);
 
         assertThatThrownBy(validator::validate)
                 .isInstanceOf(IllegalStateException.class)
@@ -166,23 +186,59 @@ class ProductionConfigurationValidatorTest {
     }
 
     @Test
+    @DisplayName("Fails if admin username is default 'admin' in production")
+    void failsOnDefaultAdminUsername() {
+        AdminSecurityProperties admin = new AdminSecurityProperties(); // defaults: username=admin, password=change-me
+        admin.setPassword("Str0ng-Pr0d-P@ssword!");
+
+        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(
+                createJwt(), createEnc(), createValidProdOtpProperties(), admin, createEnv());
+
+        assertThatThrownBy(validator::validateAdminCredentials)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Admin username must not be the default 'admin'");
+    }
+
+    @Test
+    @DisplayName("Fails if admin password is default 'change-me' in production")
+    void failsOnDefaultAdminPassword() {
+        AdminSecurityProperties admin = new AdminSecurityProperties();
+        admin.setUsername("infinance-admin");
+        // password remains default 'change-me'
+
+        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(
+                createJwt(), createEnc(), createValidProdOtpProperties(), admin, createEnv());
+
+        assertThatThrownBy(validator::validateAdminCredentials)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Admin password must not be the default 'change-me'");
+    }
+
+    @Test
     @DisplayName("Passes when all production configurations are valid and secure")
     void passesOnValidProductionConfig() {
-        JwtProperties jwtProps = new JwtProperties();
-        jwtProps.setSecret("valid-production-jwt-secret-key-at-least-32-chars-long");
+        assertThatCode(validValidator()::validate).doesNotThrowAnyException();
+    }
 
-        EncryptionProperties encProps = new EncryptionProperties();
-        encProps.setSecret("super-secret-prod-encryption-key-1234");
+    // ── helpers ──────────────────────────────────────────────────────────────
 
-        OtpProperties otpProps = createValidProdOtpProperties();
+    private JwtProperties createJwt() {
+        JwtProperties j = new JwtProperties();
+        j.setSecret("valid-production-jwt-secret-key-at-least-32-chars-long");
+        return j;
+    }
 
+    private EncryptionProperties createEnc() {
+        EncryptionProperties e = new EncryptionProperties();
+        e.setSecret("super-secret-prod-encryption-key-1234");
+        return e;
+    }
+
+    private MockEnvironment createEnv() {
         MockEnvironment env = new MockEnvironment();
         env.setProperty("spring.datasource.url", "jdbc:mysql://prod-db:3306/infinance");
         env.setProperty("spring.datasource.username", "infinance_app");
         env.setProperty("spring.datasource.password", "secure-db-password-123");
-
-        ProductionConfigurationValidator validator = new ProductionConfigurationValidator(jwtProps, encProps, otpProps, env);
-
-        assertThatCode(validator::validate).doesNotThrowAnyException();
+        return env;
     }
 }

@@ -2,8 +2,7 @@ package com.infinance.common.config;
 
 import com.infinance.auth.config.JwtProperties;
 import com.infinance.auth.config.OtpProperties;
-import com.infinance.common.security.EncryptionProperties;
-import jakarta.annotation.PostConstruct;
+import com.infinance.common.security.EncryptionProperties;import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
@@ -28,17 +27,20 @@ public class ProductionConfigurationValidator {
     private final JwtProperties jwtProperties;
     private final EncryptionProperties encryptionProperties;
     private final OtpProperties otpProperties;
+    private final AdminSecurityProperties adminSecurityProperties;
     private final Environment environment;
 
     public ProductionConfigurationValidator(
             JwtProperties jwtProperties,
             EncryptionProperties encryptionProperties,
             OtpProperties otpProperties,
+            AdminSecurityProperties adminSecurityProperties,
             Environment environment
     ) {
         this.jwtProperties = jwtProperties;
         this.encryptionProperties = encryptionProperties;
         this.otpProperties = otpProperties;
+        this.adminSecurityProperties = adminSecurityProperties;
         this.environment = environment;
     }
 
@@ -48,6 +50,7 @@ public class ProductionConfigurationValidator {
         validateEncryptionSecret();
         validateDatabaseCredentials();
         validateOtpConfiguration();
+        validateAdminCredentials();
     }
 
     public void validateJwtSecret() {
@@ -115,6 +118,21 @@ public class ProductionConfigurationValidator {
                     twilio.getWhatsappFrom() == null || twilio.getWhatsappFrom().isBlank()) {
                 throw new IllegalStateException("Production startup failed: Twilio credentials and senders (accountSid, authToken, smsFrom, whatsappFrom) must be configured for OTP delivery in production");
             }
+        }
+    }
+
+    public void validateAdminCredentials() {
+        String username = adminSecurityProperties.getUsername();
+        String password = adminSecurityProperties.getPassword();
+        if (username == null || username.isBlank() || "admin".equalsIgnoreCase(username.trim())) {
+            throw new IllegalStateException(
+                    "Production startup failed: Admin username must not be the default 'admin' value. " +
+                    "Set INFINANCE_ADMIN_USERNAME to a non-default value.");
+        }
+        if (password == null || password.isBlank() || "change-me".equalsIgnoreCase(password.trim())) {
+            throw new IllegalStateException(
+                    "Production startup failed: Admin password must not be the default 'change-me' value. " +
+                    "Set INFINANCE_ADMIN_PASSWORD to a strong, unique password.");
         }
     }
 }

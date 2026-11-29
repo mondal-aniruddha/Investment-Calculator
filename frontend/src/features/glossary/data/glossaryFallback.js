@@ -102,9 +102,9 @@ export const GLOSSARY_FALLBACK = [
     id: 'term-10',
     term: '87A',
     shortDefinition:
-      'Section 87A rebate provides zero tax liability if taxable income is up to ₹7 lakh in the New Regime (or ₹5 lakh in Old).',
+      'Section 87A rebate provides zero tax liability if taxable income is up to ₹12 lakh in the New Regime for FY 2026-27 (or ₹5 lakh in Old).',
     detailedExplainer:
-      'Under the New Regime, if total taxable income after standard deduction does not exceed ₹7,00,000, you pay ₹0 tax due to rebate of up to ₹25,000.',
+      'Under the New Regime (FY 2026-27, Income-tax Act, 2025), if total taxable income after ₹75,000 standard deduction does not exceed ₹12,00,000, you pay ₹0 tax due to a rebate of up to ₹60,000 (marginal relief applies just above ₹12 lakh).',
     category: 'Tax',
     relatedUrl: '/planning',
   },

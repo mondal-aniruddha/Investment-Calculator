@@ -32,10 +32,11 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: prod
+      SPRING_PROFILES_ACTIVE: local
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-infinance}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-infinance}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-infinance}
+      INFINANCE_ENCRYPTION_SECRET: ${INFINANCE_ENCRYPTION_SECRET:-local-compose-only-change-for-prod}
       INFINANCE_JWT_SECRET: ${INFINANCE_JWT_SECRET:-CHANGE_ME_TO_A_LONG_RANDOM_SECRET_32_CHARS_MIN}
       INFINANCE_OTP_ENABLED: ${INFINANCE_OTP_ENABLED:-true}
       INFINANCE_OTP_PROVIDER: ${INFINANCE_OTP_PROVIDER:-dev}

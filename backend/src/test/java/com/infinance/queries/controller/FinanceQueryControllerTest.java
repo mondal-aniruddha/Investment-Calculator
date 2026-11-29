@@ -1,6 +1,6 @@
 package com.infinance.queries.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.queries.dto.CreateQueryRequest;
 import com.infinance.queries.dto.UpdateQueryStatusRequest;
 import com.infinance.queries.entity.PreferredContactMethod;
@@ -202,7 +202,7 @@ class FinanceQueryControllerTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        String id = objectMapper.readTree(responseContent).path("content").get(0).path("id").asText();
+        String id = objectMapper.readTree(responseContent).path("content").get(0).path("id").asString();
 
         // Update status without auth -> 401
         mockMvc.perform(patch("/api/v1/admin/queries/" + id + "/status")

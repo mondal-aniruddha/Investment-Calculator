@@ -16,7 +16,8 @@ public class CacheConfiguration {
         CaffeineCacheManager manager = new CaffeineCacheManager("assumptions", "tax-slabs", "ai-insights");
         manager.setCaffeine(Caffeine.newBuilder()
                 .maximumSize(500)
-                .expireAfterWrite(Duration.ofMinutes(15)));
+                .expireAfterWrite(Duration.ofMinutes(15))
+                .recordStats());
         return manager;
     }
 }

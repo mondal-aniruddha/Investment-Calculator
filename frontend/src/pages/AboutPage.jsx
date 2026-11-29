@@ -59,12 +59,15 @@ export default function AboutPage() {
           <li>SSY (8.2%): MoF notification F.No.1/4/2019-NS</li>
           <li>NPS (10.5% benchmark): PFRDA historical blended return benchmark</li>
           <li>FD / RD / Post Office rates: Ministry of Finance / scheduled bank card rates</li>
-          <li>Income tax slabs: Union Budget 2024-25 (AY 2025-26)</li>
+          <li>
+            Income tax slabs: Income-tax Act, 2025 — Tax Year 2026-27 (AY 2027-28); historical FY
+            2024-25 &amp; FY 2025-26 also supported
+          </li>
           <li>Metal prices: metals.dev API — indicative MCX reference prices in INR</li>
         </ul>
         <p style={{ marginTop: '16px' }}>
           Rates are stored in the database and can be updated by the admin without redeploying. All
-          rate changes are audit-logged.
+          rate changes are audit-logged. Assumptions last verified: 29 Nov 2026.
         </p>
       </div>
 
@@ -73,10 +76,10 @@ export default function AboutPage() {
         <h2>⚙ Technology</h2>
         <p>InFinance is open-source software built with:</p>
         <ul className="about-sources">
-          <li>Frontend: React 19 + Vite 7 + React Router 7 + i18next (EN/HI/BN)</li>
-          <li>Backend: Spring Boot 4.1.1 + Java 21 + Spring Security + JJWT</li>
+          <li>Frontend: React 19 + Vite 8 + React Router 8 + i18next (EN/HI/BN)</li>
+          <li>Backend: Spring Boot 4.2.0 + Java 25 + Spring Security + JJWT</li>
           <li>Database: MySQL 8.4 (prod) / H2 (dev) + Flyway migrations</li>
-          <li>PDF/Excel reports: OpenPDF 2 + Apache POI 5</li>
+          <li>PDF/Excel reports: OpenPDF 3 + Apache POI 6</li>
           <li>API docs: SpringDoc OpenAPI / Swagger UI at /swagger-ui.html</li>
           <li>Rate limiting: Bucket4j with per-IP token bucket</li>
           <li>Deployment: Netlify (frontend) + configurable backend host</li>

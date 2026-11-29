@@ -36,6 +36,14 @@ public class TaxSlabEntity {
     @Column(nullable = false, precision = 5, scale = 2)
     private BigDecimal taxRatePercent;
 
+    /**
+     * Age category for old regime slabs: 'NORMAL_BELOW_60', 'SENIOR_60_TO_80',
+     * 'SUPER_SENIOR_ABOVE_80'. New regime uses 'ALL'.
+     * Added by V10 migration.
+     */
+    @Column(nullable = false, length = 32)
+    private String ageCategory = "ALL";
+
     @Column
     private Instant createdAt = Instant.now();
 
@@ -44,7 +52,7 @@ public class TaxSlabEntity {
 
     public TaxSlabEntity(Long id, String financialYear, String regime, Integer slabOrder,
                          BigDecimal incomeFrom, BigDecimal incomeTo, BigDecimal taxRatePercent,
-                         Instant createdAt) {
+                         String ageCategory, Instant createdAt) {
         this.id = id;
         this.financialYear = financialYear;
         this.regime = regime;
@@ -52,6 +60,7 @@ public class TaxSlabEntity {
         this.incomeFrom = incomeFrom;
         this.incomeTo = incomeTo;
         this.taxRatePercent = taxRatePercent;
+        this.ageCategory = ageCategory != null ? ageCategory : "ALL";
         this.createdAt = createdAt != null ? createdAt : Instant.now();
     }
 
@@ -75,6 +84,9 @@ public class TaxSlabEntity {
 
     public BigDecimal getTaxRatePercent() { return taxRatePercent; }
     public void setTaxRatePercent(BigDecimal taxRatePercent) { this.taxRatePercent = taxRatePercent; }
+
+    public String getAgeCategory() { return ageCategory; }
+    public void setAgeCategory(String ageCategory) { this.ageCategory = ageCategory; }
 
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }

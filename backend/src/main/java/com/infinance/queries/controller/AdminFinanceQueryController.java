@@ -1,6 +1,7 @@
 package com.infinance.queries.controller;
 
 import com.infinance.common.config.ApiConstants;
+import com.infinance.queries.dto.PageResponse;
 import com.infinance.queries.dto.QueryDetailDto;
 import com.infinance.queries.dto.UpdateQueryStatusRequest;
 import com.infinance.queries.entity.QueryCategory;
@@ -10,7 +11,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -32,7 +32,7 @@ public class AdminFinanceQueryController {
     @GetMapping
     @Operation(summary = "List visitor queries (Admin only)",
             description = "Returns paginated list of queries with optional status and category filters.")
-    public ResponseEntity<Page<QueryDetailDto>> listQueries(
+    public ResponseEntity<PageResponse<QueryDetailDto>> listQueries(
             @RequestParam(required = false) QueryStatus status,
             @RequestParam(required = false) QueryCategory category,
             @RequestParam(defaultValue = "0") int page,
@@ -41,7 +41,7 @@ public class AdminFinanceQueryController {
             @RequestParam(defaultValue = "desc") String direction) {
         Sort sort = "desc".equalsIgnoreCase(direction) ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, Math.min(size, 100), sort);
-        return ResponseEntity.ok(service.getQueries(status, category, pageable));
+        return ResponseEntity.ok(PageResponse.of(service.getQueries(status, category, pageable)));
     }
 
     @PatchMapping("/{id}/status")

@@ -1,6 +1,6 @@
 package com.infinance;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.investing.dto.SipRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,7 +50,7 @@ class ApiContractTest {
     void taxSlabsContractReturnsConfiguredRegimes() throws Exception {
         mockMvc.perform(get("/api/v1/tax/slabs"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.newRegime", hasSize(6)))
+                .andExpect(jsonPath("$.newRegime", hasSize(7)))
                 .andExpect(jsonPath("$.oldRegime").isArray())
                 .andExpect(jsonPath("$.newRegime[0].ratePercent").isNumber())
                 .andExpect(jsonPath("$.oldRegime[0].displayRange").isString());

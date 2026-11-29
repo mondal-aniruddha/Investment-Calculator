@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { SEO } from '../components/shared/SEO'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 

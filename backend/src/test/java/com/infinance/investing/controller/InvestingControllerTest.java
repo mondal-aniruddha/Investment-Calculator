@@ -1,6 +1,6 @@
 package com.infinance.investing.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.infinance.investing.dto.SipRequest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,7 +46,7 @@ class InvestingControllerTest {
                 .andExpect(jsonPath("$.maturityCorpus", is(2323390.76)))
                 .andExpect(jsonPath("$.totalInvestedFormatted.formattedInr", is("₹12,00,000")))
                 .andExpect(jsonPath("$.maturityCorpusFormatted.formattedInr", is("₹23,23,391")))
-                .andExpect(jsonPath("$.assumptions.financialYear", is("2024-2025")));
+                .andExpect(jsonPath("$.assumptions.financialYear", is("2026-2027")));
     }
 
     @Test

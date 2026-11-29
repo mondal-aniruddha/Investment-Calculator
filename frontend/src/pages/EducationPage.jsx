@@ -68,7 +68,7 @@ const ARTICLES = [
   },
   {
     title: 'Old vs new tax regime (India)',
-    body: 'The new regime (FY 2024-25 onwards) is the default and offers lower slab rates with no deductions. The old regime allows 80C (₹1.5L), HRA, home loan interest, and NPS deductions. Run both scenarios in the tax optimizer — the better choice depends on your deductions.',
+    body: 'The new regime (Tax Year 2026-27 under Income-tax Act, 2025) is the default: taxable income up to ₹12 Lakh (₹12.75 Lakh gross salary with ₹75,000 standard deduction) has zero tax via Section 87A rebate. The old regime allows 80C (₹1.5L), 80D, HRA, home loan interest, and NPS deductions. Run both scenarios in the tax optimizer — the better choice depends on your deductions.',
   },
   {
     title: 'Why step-up SIP works',

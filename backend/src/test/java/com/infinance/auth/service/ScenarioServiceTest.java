@@ -1,6 +1,6 @@
 package com.infinance.auth.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.infinance.auth.dto.*;
 import com.infinance.auth.repository.SavedScenarioRepository;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,7 @@ class ScenarioServiceTest {
 
     @Test
     void rejectsComparingScenarioNotOwnedByUser() {
-        ScenarioService service = new ScenarioService(repository, auth, new ObjectMapper());
+        ScenarioService service = new ScenarioService(repository, auth, JsonMapper.builder().build());
         when(repository.findByIdAndUserId("missing", "user")).thenReturn(Optional.empty());
         assertThrows(RuntimeException.class, () -> service.compare("user", new CompareRequest(java.util.List.of("missing", "other"))));
     }
